@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:20:57 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/28 20:54:57 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/28 21:24:28 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,10 +25,11 @@ int	main(void)
 		sp.addNumber(17);
 		sp.addNumber(9);
 		sp.addNumber(11);
-		std::cout << "nbrs: ";
-		sp.printNumbers();
+		// std::cout << "nbrs: "; 
+		// sp.printNumbers();
+		std::cout << "shortest span: " << sp.shortestSpan() << std::endl;
 		std::cout << "longest span: " << sp.longestSpan() << std::endl;
-		sp.addNumber(40);
+		// sp.addNumber(40);
 	}
 	catch (const std::exception &e)
 	{
@@ -37,21 +38,6 @@ int	main(void)
 	std::cout << std::endl;
 	try
 	{
-		Span sp(3);
-		sp.addNumber(6);
-		sp.addNumber(6);
-		sp.addNumber(6);
-		std::cout << "nbrs: ";
-		sp.printNumbers();
-		std::cout << "longest span: " << sp.longestSpan() << std::endl;
-	}
-	catch (const std::exception &e)
-	{
-		std::cout << "Error: " << e.what() << std::endl << std::endl;
-	}
-	try
-	{
-		std::cout << std::endl;
 		Span sp(2);
 		sp.addNumber(INT_MIN);
 		sp.addNumber(INT_MAX);

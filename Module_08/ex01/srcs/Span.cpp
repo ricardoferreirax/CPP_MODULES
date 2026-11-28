@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:20:20 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/28 20:36:39 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/28 21:18:21 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,6 +58,7 @@ void Span::addNumber(int nbr)
 void Span::printNumbers()
 {
 	std::vector<int>::iterator it;
+	
 	for (it = this->_nbrs.begin(); it != this->_nbrs.end(); it++)
 		std::cout << *it << " ";
 	std::cout << std::endl;
@@ -67,16 +68,43 @@ unsigned int Span::longestSpan()
 {
 	std::vector<int>::iterator min_it;
 	std::vector<int>::iterator max_it;
-	int min_nbr;
-	int max_nbr;
-	unsigned int span;
+	int						   min;
+	int						   max;
+	unsigned int			   span;
 
 	if (this->_nbrs.size() < 2)
 		throw std::runtime_error("not enough numbers");
 	min_it = std::min_element(this->_nbrs.begin(), this->_nbrs.end());
 	max_it = std::max_element(this->_nbrs.begin(), this->_nbrs.end());
-	min_nbr = *min_it;
-	max_nbr = *max_it;
-	span = static_cast<unsigned int>(max_nbr) - static_cast<unsigned int>(min_nbr);
+	min = *min_it;
+	max = *max_it;
+	span = static_cast<unsigned int>(max) - static_cast<unsigned int>(min);
 	return (span);
+}
+
+unsigned int Span::shortestSpan()
+{
+	std::vector<int>::iterator it;
+	std::vector<int> 		   sorted;
+	int						   prev;
+	int						   curr;
+	unsigned int			   span;
+	unsigned int			   min_span;
+
+	if (this->_nbrs.size() < 2)
+		throw std::runtime_error("not enough numbers");
+	sorted = this->_nbrs;
+	std::sort(sorted.begin(), sorted.end());
+	min_span = static_cast<unsigned int>(sorted[1]) - static_cast<unsigned int>(sorted[0]);
+	for (it = sorted.begin() + 2; it != sorted.end(); it++)
+	{
+		if (min_span == 0)
+			return (0);
+		prev = *(it - 1);
+		curr = *it;
+		span = static_cast<unsigned int>(curr) - static_cast<unsigned int>(prev);
+		if (span < min_span)
+			min_span = span;
+	}
+	return (min_span);
 }
