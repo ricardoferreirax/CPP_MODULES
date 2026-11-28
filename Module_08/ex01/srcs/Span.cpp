@@ -6,14 +6,14 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:20:20 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/28 21:40:22 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/28 22:14:07 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/Span.hpp"
 #include <iostream>
 #include <algorithm>
-#include <iostream>
+#include <vector>
 
 Span::Span()
 {
@@ -50,10 +50,20 @@ Span::~Span()
 	std::cout << "Destructor called" << std::endl;
 }
 
+const char *Span::CapacityExceededException::what() const throw()
+{
+	return ("cannot add more numbers");
+}
+
+const char *Span::EmptySpanException::what() const throw()
+{
+	return ("span is empty");
+}
+
 void Span::addNumber(int nbr)
 {
 	if (this->_nbrs.size() >= this->_n)
-		throw std::runtime_error("cannot add more numbers");
+		throw CapacityExceededException();
 	this->_nbrs.push_back(nbr);
 }
 
@@ -74,7 +84,7 @@ unsigned int Span::longestSpan()
 	unsigned int			   span;
 
 	if (this->_nbrs.size() < 2)
-		throw std::runtime_error("not enough numbers");
+		throw EmptySpanException();
 	min_it = std::min_element(this->_nbrs.begin(), this->_nbrs.end());
 	max_it = std::max_element(this->_nbrs.begin(), this->_nbrs.end());
 	min = *min_it;
@@ -93,7 +103,7 @@ unsigned int Span::shortestSpan()
 	unsigned int 			   min_span;
 
 	if (this->_nbrs.size() < 2)
-		throw std::runtime_error("not enough numbers");
+		throw EmptySpanException();
 	sorted = this->_nbrs;
 	std::sort(sorted.begin(), sorted.end());
 	min_span = static_cast<unsigned int>(sorted[1]) - static_cast<unsigned int>(sorted[0]);

@@ -6,14 +6,13 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:20:57 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/28 21:59:18 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/28 22:09:06 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/Span.hpp"
 #include <climits>
 #include <exception>
-#include <iostream>
 
 int	main(void)
 {
@@ -39,7 +38,6 @@ int	main(void)
 	try
 	{
 		std::vector<int> nbrs;
-		
 		Span sp(10000);
 		for (int i = 0; i < 10000; i++)
 			nbrs.push_back(i);
@@ -62,6 +60,7 @@ int	main(void)
 		std::cout << "nbrs: ";
 		sp.printNumbers();
 		std::cout << "longest span: " << sp.longestSpan() << std::endl;
+		std::cout << "shortest span: " << sp.shortestSpan() << std::endl;
 	}
 	catch (const std::exception &e)
 	{
