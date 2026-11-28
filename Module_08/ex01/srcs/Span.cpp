@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:20:20 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/28 19:10:00 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/28 20:36:39 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,8 +58,25 @@ void Span::addNumber(int nbr)
 void Span::printNumbers()
 {
 	std::vector<int>::iterator it;
-
 	for (it = this->_nbrs.begin(); it != this->_nbrs.end(); it++)
 		std::cout << *it << " ";
 	std::cout << std::endl;
+}
+
+unsigned int Span::longestSpan()
+{
+	std::vector<int>::iterator min_it;
+	std::vector<int>::iterator max_it;
+	int min_nbr;
+	int max_nbr;
+	unsigned int span;
+
+	if (this->_nbrs.size() < 2)
+		throw std::runtime_error("not enough numbers");
+	min_it = std::min_element(this->_nbrs.begin(), this->_nbrs.end());
+	max_it = std::max_element(this->_nbrs.begin(), this->_nbrs.end());
+	min_nbr = *min_it;
+	max_nbr = *max_it;
+	span = static_cast<unsigned int>(max_nbr) - static_cast<unsigned int>(min_nbr);
+	return (span);
 }

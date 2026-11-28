@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:19:04 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/28 19:09:48 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/28 19:16:05 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 
 #include <iostream>
 #include <vector>
+#include <algorithm>
 
 class Span
 {
@@ -31,6 +32,7 @@ class Span
 
 		void addNumber(int nbr);
 		void printNumbers();
+		unsigned int longestSpan();
 };
 
 #endif
