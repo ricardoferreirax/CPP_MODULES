@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 13:02:23 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/29 18:51:34 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/29 22:51:08 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,31 +44,31 @@ int	main(void)
 	}
 	std::stack<int> s(mstack);
 	std::cout << std::endl;
-
-	std::list<int> lst;
-	lst.push_back(5);
-	lst.push_back(17);
-	std::cout << "list: ";
-	for (std::list<int>::iterator it = lst.begin(); it != lst.end(); it++)
+	
+	std::list<int> mlst;
+	mlst.push_back(5);
+	mlst.push_back(17);
+	std::cout << "mlist: ";
+	for (std::list<int>::iterator it = mlst.begin(); it != mlst.end(); it++)
 		std::cout << *it << " ";
 	std::cout << std::endl;
-	std::cout << "top: " << lst.back() << std::endl;
-	lst.pop_back();
-	std::cout << "list: ";
-	for (std::list<int>::iterator it = lst.begin(); it != lst.end(); it++)
+	std::cout << "top: " << mlst.back() << std::endl;
+	mlst.pop_back();
+	std::cout << "mlist: ";
+	for (std::list<int>::iterator it = mlst.begin(); it != mlst.end(); it++)
 		std::cout << *it << " ";
 	std::cout << std::endl;
-	std::cout << "size: " << lst.size() << std::endl;
-	lst.push_back(3);
-	lst.push_back(5);
-	lst.push_back(737);
-	lst.push_back(0);
-	std::cout << "list: ";
-	for (std::list<int>::iterator it = lst.begin(); it != lst.end(); it++)
+	std::cout << "size: " << mlst.size() << std::endl;
+	mlst.push_back(3);
+	mlst.push_back(5);
+	mlst.push_back(737);
+	mlst.push_back(0);
+	std::cout << "mlist: ";
+	for (std::list<int>::iterator it = mlst.begin(); it != mlst.end(); it++)
 		std::cout << *it << " ";
 	std::cout << std::endl;
-	std::list<int>::iterator list_it = lst.begin();
-	std::list<int>::iterator list_ite = lst.end();
+	std::list<int>::iterator list_it = mlst.begin();
+	std::list<int>::iterator list_ite = mlst.end();
 	++list_it;
 	--list_it;
 	while (list_it != list_ite)
@@ -94,16 +94,17 @@ int	main(void)
 	std::cout << "copy top: " << copy.top() << std::endl;
 	std::cout << std::endl;
 	
-	MutantStack<int> dstack;
-	dstack.push(10);
-	dstack.push(20);
-	dstack.push(30);
-	dstack.push(40);
-	std::cout << "dstack: ";
-	dstack.printNumbers();
-	std::cout << "size: " << dstack.size() << std::endl;
-	std::cout << "top: " << dstack.top() << std::endl;
-	std::cout << std::endl;
-	
+	MutantStack<int> rstack;
+	rstack.push(10);
+	rstack.push(20);
+	rstack.push(30);
+	rstack.push(40);
+	std::cout << "rstack: ";
+	rstack.printNumbers();
+	MutantStack<int>::reverse_iterator rit;
+	std::cout << "reverse iterator: ";
+	for (rit = rstack.rbegin(); rit != rstack.rend(); rit++)
+		std::cout << *rit << " ";
+	std::cout << std::endl << std::endl;
 	return (0);
 }

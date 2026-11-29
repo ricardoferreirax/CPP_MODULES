@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 12:56:33 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/29 18:34:57 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/29 22:51:00 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,9 +49,27 @@ class MutantStack : public std::stack<T, Container>
 		{
 			return (this->c.end());
 		}
-		void printNumbers()
+		typedef typename Container::const_iterator const_iterator;
+		const_iterator begin() const
 		{
-			for (iterator it = this->begin(); it != this->end(); it++)
+			return (this->c.begin());
+		}
+		const_iterator end() const
+		{
+			return (this->c.end());
+		}
+		typedef typename Container::reverse_iterator reverse_iterator;
+		reverse_iterator rbegin()
+		{
+			return (this->c.rbegin());
+		}
+		reverse_iterator rend()
+		{
+			return (this->c.rend());
+		}
+		void printNumbers() const
+		{
+			for (const_iterator it = this->begin(); it != this->end(); it++)
 				std::cout << *it << " ";
 			std::cout << std::endl;
 		}
