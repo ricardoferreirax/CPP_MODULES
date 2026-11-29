@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 13:02:23 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/29 18:38:19 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/29 18:51:34 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@
 int	main(void)
 {
 	MutantStack<int> mstack;
-
+	
 	mstack.push(5);
 	mstack.push(17);
 	std::cout << "mstack: ";
@@ -33,10 +33,8 @@ int	main(void)
 	mstack.push(0);
 	std::cout << "mstack: ";
 	mstack.printNumbers();
-
 	MutantStack<int>::iterator it = mstack.begin();
 	MutantStack<int>::iterator ite = mstack.end();
-
 	++it;
 	--it;
 	while (it != ite)
@@ -47,6 +45,39 @@ int	main(void)
 	std::stack<int> s(mstack);
 	std::cout << std::endl;
 
+	std::list<int> lst;
+	lst.push_back(5);
+	lst.push_back(17);
+	std::cout << "list: ";
+	for (std::list<int>::iterator it = lst.begin(); it != lst.end(); it++)
+		std::cout << *it << " ";
+	std::cout << std::endl;
+	std::cout << "top: " << lst.back() << std::endl;
+	lst.pop_back();
+	std::cout << "list: ";
+	for (std::list<int>::iterator it = lst.begin(); it != lst.end(); it++)
+		std::cout << *it << " ";
+	std::cout << std::endl;
+	std::cout << "size: " << lst.size() << std::endl;
+	lst.push_back(3);
+	lst.push_back(5);
+	lst.push_back(737);
+	lst.push_back(0);
+	std::cout << "list: ";
+	for (std::list<int>::iterator it = lst.begin(); it != lst.end(); it++)
+		std::cout << *it << " ";
+	std::cout << std::endl;
+	std::list<int>::iterator list_it = lst.begin();
+	std::list<int>::iterator list_ite = lst.end();
+	++list_it;
+	--list_it;
+	while (list_it != list_ite)
+	{
+		std::cout << *list_it << std::endl;
+		++list_it;
+	}
+	std::cout << std::endl;
+	
 	MutantStack<int> original;
 	original.push(10);
 	original.push(20);
@@ -62,7 +93,7 @@ int	main(void)
 	std::cout << "original top: " << original.top() << std::endl;
 	std::cout << "copy top: " << copy.top() << std::endl;
 	std::cout << std::endl;
-
+	
 	MutantStack<int> dstack;
 	dstack.push(10);
 	dstack.push(20);
@@ -73,16 +104,6 @@ int	main(void)
 	std::cout << "size: " << dstack.size() << std::endl;
 	std::cout << "top: " << dstack.top() << std::endl;
 	std::cout << std::endl;
-
-	MutantStack<int, std::list<int> > lstack;
-	lstack.push(10);
-	lstack.push(20);
-	lstack.push(30);
-	lstack.push(40);
-	std::cout << "lstack: ";
-	lstack.printNumbers();
-	std::cout << "size: " << lstack.size() << std::endl;
-	std::cout << "top: " << lstack.top() << std::endl;
-	std::cout << std::endl;
+	
 	return (0);
 }
