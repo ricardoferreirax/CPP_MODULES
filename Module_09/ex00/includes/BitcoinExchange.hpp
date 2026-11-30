@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:50:56 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/30 20:52:59 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/30 21:08:19 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,8 @@ class	BitcoinExchange
 		BitcoinExchange(const BitcoinExchange &other);
 		BitcoinExchange &operator=(const BitcoinExchange &other);
 		~BitcoinExchange();
+
+		void loadDb(const std::string &filename);
 };
 
 #endif
