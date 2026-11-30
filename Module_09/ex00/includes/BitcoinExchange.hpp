@@ -6,18 +6,19 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:50:56 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/30 21:08:19 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/30 21:53:06 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef BITCOINEXCHANGE_HPP
-#define BITCOINEXCHANGE_HPP
+# define BITCOINEXCHANGE_HPP
 
-#include <iostream>
-#include <map>
-#include <string>
+# include <exception>
+# include <iostream>
+# include <map>
+# include <string>
 
-class	BitcoinExchange
+class BitcoinExchange
 {
 	private:
 		std::map<std::string, double> _db;
@@ -28,7 +29,27 @@ class	BitcoinExchange
 		BitcoinExchange &operator=(const BitcoinExchange &other);
 		~BitcoinExchange();
 
-		void loadDb(const std::string &filename);
+		class CouldNotOpenFileException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+	
+		class InvalidDbException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+	
+		class EmptyDbException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+
+		double stringToDouble(const std::string &str);
+		void   loadDb(const std::string &filename);
+		void   printDb();
 };
 
 #endif
