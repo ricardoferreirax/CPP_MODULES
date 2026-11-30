@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:50:56 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/30 21:53:06 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/30 22:12:57 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,12 @@ class BitcoinExchange
 			public:
 				const char *what() const throw();
 		};
+
+		class InvalidInputException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
 	
 		class InvalidDbException : public std::exception
 		{
@@ -50,6 +56,7 @@ class BitcoinExchange
 		double stringToDouble(const std::string &str);
 		void   loadDb(const std::string &filename);
 		void   printDb();
+		void   processInputFile(const std::string &filename);
 };
 
 #endif

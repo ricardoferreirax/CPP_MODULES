@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:53:19 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/30 21:52:43 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/30 22:14:37 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,6 +43,11 @@ const char *BitcoinExchange::CouldNotOpenFileException::what() const throw()
 	return ("Could not open file.");
 }
 
+const char *BitcoinExchange::InvalidInputException::what() const throw()
+{
+	return ("Invalid input format.");
+}
+
 const char *BitcoinExchange::InvalidDbException::what() const throw()
 {
 	return ("Invalid database format.");
@@ -51,6 +56,16 @@ const char *BitcoinExchange::InvalidDbException::what() const throw()
 const char *BitcoinExchange::EmptyDbException::what() const throw()
 {
 	return ("Empty database.");
+}
+
+void BitcoinExchange::printDb()
+{
+	std::map<std::string, double>::iterator it;
+	std::cout << "Db size: " << this->_db.size() << std::endl;
+	for (it = this->_db.begin(); it != this->_db.end(); ++it)
+	{
+		std::cout << it->first << " => " << it->second << std::endl;
+	}
 }
 
 double BitcoinExchange::stringToDouble(const std::string &str)
@@ -86,12 +101,12 @@ double BitcoinExchange::stringToDouble(const std::string &str)
 
 void BitcoinExchange::loadDb(const std::string &filename)
 {
-	std::ifstream file;
-	std::string   line;
-	std::string   date;
-	double 		  price;
-	size_t 		  pos;
+	double	price;
+	size_t	pos;
 
+	std::ifstream file;
+	std::string line;
+	std::string date;
 	file.open(filename.c_str());
 	if (!file.is_open())
 		throw CouldNotOpenFileException();
@@ -112,13 +127,21 @@ void BitcoinExchange::loadDb(const std::string &filename)
 		throw EmptyDbException();
 }
 
-void BitcoinExchange::printDb()
+void BitcoinExchange::processInputFile(const std::string &filename)
 {
-	std::map<std::string, double>::iterator it;
-
-	std::cout << "Db size: " << this->_db.size() << std::endl;
-	for (it = this->_db.begin(); it != this->_db.end(); ++it)
+	std::ifstream file;
+	std::string line;
+	
+	file.open(filename.c_str());
+	if (!file.is_open())
+		throw CouldNotOpenFileException();
+	if (!std::getline(file, line))
+		throw InvalidInputException();
+	if (line != "date | value")
+		throw InvalidInputException();
+	while (std::getline(file, line))
 	{
-		std::cout << it->first << " => " << it->second << std::endl;
+		std::cout << line << std::endl;
 	}
+	file.close();
 }
