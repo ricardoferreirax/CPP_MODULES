@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:20:20 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/28 22:14:07 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/30 14:34:30 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <vector>
 
+// creates an empty object with a max capacity of 0
 Span::Span()
 {
 	std::cout << "Default constructor called" << std::endl;
@@ -60,6 +61,8 @@ const char *Span::EmptySpanException::what() const throw()
 	return ("span is empty");
 }
 
+// inserts a single int into nbrs vector if capacity is not exceeded
+// with push_back() appending nbr to the end of vector
 void Span::addNumber(int nbr)
 {
 	if (this->_nbrs.size() >= this->_n)
@@ -70,29 +73,34 @@ void Span::addNumber(int nbr)
 void Span::printNumbers()
 {
 	std::vector<int>::iterator it;
+	
 	for (it = this->_nbrs.begin(); it != this->_nbrs.end(); it++)
 		std::cout << *it << " ";
 	std::cout << std::endl;
 }
 
+// calculates the largest numerical distance between any two ints in vector
+// largest possible distance is obtained by substracting smallest from largest elements
 unsigned int Span::longestSpan()
 {
-	std::vector<int>::iterator min_it;
+	std::vector<int>::iterator min_it; // iterator point to min element
 	std::vector<int>::iterator max_it;
-	int						   min;
+	int						   min; // store min value
 	int						   max;
 	unsigned int			   span;
 
 	if (this->_nbrs.size() < 2)
 		throw EmptySpanException();
-	min_it = std::min_element(this->_nbrs.begin(), this->_nbrs.end());
-	max_it = std::max_element(this->_nbrs.begin(), this->_nbrs.end());
+	min_it = std::min_element(this->_nbrs.begin(), this->_nbrs.end()); // find smallest in vector ->returns an iterator to smallest
+	max_it = std::max_element(this->_nbrs.begin(), this->_nbrs.end()); // find largest in vector ->returns an iterator to largest
 	min = *min_it;
 	max = *max_it;
-	span = static_cast<unsigned int>(max) - static_cast<unsigned int>(min);
+	span = static_cast<unsigned int>(max) - static_cast<unsigned int>(min); // convert both to unsigned int to avoid int overflow
 	return (span);
 }
 
+// calculates the shortest numerical distance between any two ints in vector
+// the sorted distance must occur between two consecutive elements in sorted vector
 unsigned int Span::shortestSpan()
 {
 	std::vector<int>::iterator it;

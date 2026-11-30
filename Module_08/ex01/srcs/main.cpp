@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:20:57 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/29 22:56:59 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/30 14:38:14 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,9 @@
 #include <ctime>
 #include <exception>
 #include <list>
+
+// goal of this exercise is to develop a class called Span that can store a maximum of 
+// N ints and calculate the shortest and longest distances between any two stored nbrs.
 
 int	main(void)
 {
@@ -97,3 +100,25 @@ int	main(void)
 	}
 	return (0);
 }
+
+// span represents the numerical distance between two values.
+// distance between 3 and 17   -> 17 - 3 = 14.
+// distance between -5 and 10  -> 10 - (-5) = 15.
+// distance between 5 and 5    -> 5 - 5 = 0.
+
+// longest span is the largest possible distance between any two nbrs stored in container.
+// it can be calculated by finding the smallest and largest elements and subtracting minimum 
+// value from the maximum value.
+// longest span = maximum value - minimum value.
+
+// shortest span is the smallest possible distance between any two nbrs stored in container.
+// instead of comparing every possible pair of nbrs, elements are sorted in ascending order using std::sort.
+// after sorting, only consecutive elements need to be compared.
+// the smallest difference between consecutive elements represents the shortest span of entire container.
+// if duplicate values exist->the shortest possible span is zero.
+
+// Span class stores a maximum nbr of elements defined by N.
+// vector itself can grow dynamically, but class prevents nbr of stored elements from exceeding N.
+// addNumber() inserts a single int | addNumbers() inserts multiple ints using a range of iterators.
+// an exception is thrown if an insertion would exceed the capacity.
+// an exception is also thrown when calculating a span with fewer than two stored nbrs.

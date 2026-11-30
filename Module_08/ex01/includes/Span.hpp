@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 13:19:04 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/29 22:56:21 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/30 14:23:39 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@
 class	Span
 {
 	private:
-		unsigned int _n;
+		unsigned int 	 _n; // max nbrs of ints that span is allowed to store
 		std::vector<int> _nbrs;
 
 	public:
@@ -38,17 +38,17 @@ class	Span
 		template <typename T> 
 		void addNumbers(T first, T last)
 		{
-			T it;
+			T 			 it;
 			unsigned int count;
 
 			count = 0;
 			for (it = first; it != last; it++)
 			{
 				if (count >= this->_n - this->_nbrs.size())
-					throw CapacityExceededException();
+					throw CapacityExceededException(); // if add more nbrs than capacity allows ->throw exception
 				count++;
 			}
-			this->_nbrs.insert(this->_nbrs.end(), first, last);
+			this->_nbrs.insert(this->_nbrs.end(), first, last); // insert range of elements into the end of vector
 		}
 
 		class CapacityExceededException : public std::exception
