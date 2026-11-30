@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 21:14:46 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/27 13:07:18 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/11/30 13:22:56 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 #define EASYFIND_HPP
 
 #include <algorithm>
-#include <iostream>
+#include <stdexcept>
 
 template <typename T> 
 typename T::iterator easyfind(T &container, int value)
