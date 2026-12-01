@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:54:03 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 18:38:25 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 19:02:34 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,8 +14,6 @@
 
 int	main(int ac, char **av)
 {
-	BitcoinExchange	btc;
-
 	if (ac != 2)
 	{
 		std::cerr << "Error: could not open file." << std::endl;
@@ -23,8 +21,9 @@ int	main(int ac, char **av)
 	}
 	try
 	{
-		btc.importDb("data.csv");
-		// btc.printDb();
+		BitcoinExchange btc;
+		
+		btc.loadExchangeData("data.csv");
 		btc.processExchangeFile(av[1]);
 	}
 	catch (const std::exception &e)

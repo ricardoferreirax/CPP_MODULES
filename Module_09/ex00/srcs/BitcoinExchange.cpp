@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:53:19 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 18:38:58 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 19:01:56 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,18 +16,18 @@
 
 BitcoinExchange::BitcoinExchange()
 {
-	std::cout << "Default constructor called" << std::endl;
+	// std::cout << "Default constructor called" << std::endl;
 }
 
 BitcoinExchange::BitcoinExchange(const BitcoinExchange &other)
 {
-	std::cout << "Copy constructor called" << std::endl;
+	// std::cout << "Copy constructor called" << std::endl;
 	this->_db = other._db;
 }
 
 BitcoinExchange &BitcoinExchange::operator=(const BitcoinExchange &other)
 {
-	std::cout << "Copy assignment operator called" << std::endl;
+	// std::cout << "Copy assignment operator called" << std::endl;
 	if (this != &other)
 		this->_db = other._db;
 	return (*this);
@@ -35,7 +35,7 @@ BitcoinExchange &BitcoinExchange::operator=(const BitcoinExchange &other)
 
 BitcoinExchange::~BitcoinExchange()
 {
-	std::cout << "Destructor called" << std::endl;
+	// std::cout << "Destructor called" << std::endl;
 }
 
 const char *BitcoinExchange::CouldNotOpenFileException::what() const throw()
@@ -215,7 +215,7 @@ bool BitcoinExchange::checkDate(const std::string &date)
 	return (true);
 }
 
-double BitcoinExchange::getExchangeRate(const std::string &date)
+double BitcoinExchange::getExchangeData(const std::string &date)
 {
 	std::map<std::string, double>::iterator it;
 	
@@ -228,13 +228,13 @@ double BitcoinExchange::getExchangeRate(const std::string &date)
 	return (it->second);
 }
 
-void BitcoinExchange::importDb(const std::string &filename)
+void BitcoinExchange::loadExchangeData(const std::string &filename)
 {
 	std::ifstream file;
 	std::string   line;
 	std::string   date;
-	double 		  price;
-	size_t 		  pos;
+	double		  price;
+	size_t		  pos;
 
 	file.open(filename.c_str());
 	if (!file.is_open())
@@ -243,6 +243,7 @@ void BitcoinExchange::importDb(const std::string &filename)
 		throw EmptyDbException();
 	if (line != "date,exchange_rate")
 		throw InvalidDbException();
+	this->_db.clear();
 	while (std::getline(file, line))
 	{
 		pos = line.find(',');
@@ -252,7 +253,7 @@ void BitcoinExchange::importDb(const std::string &filename)
 		if (!this->checkDate(date))
 			throw InvalidDbException();
 		price = this->convertToDouble(line.substr(pos + 1));
-		if (price < 0)
+		if (!(price >= 0 && price <= std::numeric_limits<double>::max()))
 			throw InvalidDbException();
 		this->_db[date] = price;
 	}
@@ -305,7 +306,7 @@ void BitcoinExchange::processExchangeFile(const std::string &filename)
 					throw ValueTooLargeException();
 				throw InvalidValueException();
 			}
-			price = this->getExchangeRate(date);
+			price = this->getExchangeData(date);
 			if (amount > 1 && price > std::numeric_limits<double>::max() / amount)
 				throw ValueTooLargeException();
 			res = amount * price;
