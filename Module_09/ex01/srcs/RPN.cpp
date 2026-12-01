@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:09:35 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 19:09:47 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 21:38:01 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,4 +34,103 @@ RPN &RPN::operator=(const RPN &other)
 RPN::~RPN()
 {
 	std::cout << "Destructor called" << std::endl;
+}
+
+const char *RPN::EmptyStackException::what() const throw()
+{
+	return ("empty stack.");
+}
+
+const char *RPN::InvalidTokenException::what() const throw()
+{
+	return ("invalid token.");
+}
+
+bool RPN::isSpace(char c)
+{
+	return (c == ' ' || c == '\t');
+}
+
+bool RPN::checkNumber(const std::string &token)
+{
+	if (token.size() == 1 && token[0] >= '0' && token[0] <= '9')
+		return (true);
+	return (false);
+}
+
+bool RPN::checkOperator(const std::string &token)
+{
+	char op;
+
+	if (token.size() != 1)
+		return (false);
+	op = token[0];
+	if (op == '+' || op == '-' || op == '*' || op == '/')
+		return (true);
+	return (false);
+}
+
+void RPN::pushNumber(int nbr)
+{
+	this->_stack.push(nbr);
+}
+
+int RPN::popNumber()
+{
+	int	nbr;
+
+	if (this->_stack.empty())
+		throw EmptyStackException();
+	nbr = this->_stack.top();
+	this->_stack.pop();
+	return (nbr);
+}
+
+void RPN::printStack()
+{
+	std::stack<int> tmp;
+
+	tmp = this->_stack;
+	std::cout << "stack size: " << tmp.size() << std::endl;
+	std::cout << "stack (top -> bottom): ";
+	while (!tmp.empty())
+	{
+		std::cout << tmp.top() << " ";
+		tmp.pop();
+	}
+	std::cout << std::endl;
+}
+
+std::string RPN::extractToken(const std::string &expression, size_t &i)
+{
+	std::string token;
+	
+	while (i < expression.size() && this->isSpace(expression[i]))
+		i++;
+	while (i < expression.size() && !this->isSpace(expression[i]))
+	{
+		token += expression[i];
+		i++;
+	}
+	return (token);
+}
+
+void RPN::processExpression(const std::string &expression)
+{
+	std::string token;
+	size_t 		i;
+
+	i = 0;
+	while (i < expression.size())
+	{
+		token = this->extractToken(expression, i);
+		if (token.empty())
+			continue ;
+		if (this->checkNumber(token))
+			std::cout << "nbr: " << token << std::endl;
+		else if (this->checkOperator(token))
+			std::cout << "operator: " << token << std::endl;
+		else
+			throw InvalidTokenException();
+	}
 }
