@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:08:03 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 21:38:29 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 21:48:44 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,15 +17,17 @@
 #include <stack>
 #include <string>
 #include <exception>
+#include <cstddef>
 
 class	RPN
 {
 	private:
 		std::stack<int> _stack;
 		
-		bool isSpace(char c);
-		bool checkNumber(const std::string &token);
-		bool checkOperator(const std::string &token);
+		bool 		isSpace(char c);
+		bool 		checkNumber(const std::string &token);
+		bool 		checkOperator(const std::string &token);
+		int 		convertToInt(const std::string &str);
 		std::string extractToken(const std::string &expression, size_t &pos);
 
 	public:

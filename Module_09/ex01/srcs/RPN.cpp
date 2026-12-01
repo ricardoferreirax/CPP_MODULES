@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:09:35 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 21:38:01 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 21:47:34 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,6 +70,16 @@ bool RPN::checkOperator(const std::string &token)
 	return (false);
 }
 
+int RPN::convertToInt(const std::string &token)
+{
+	int nbr;
+
+	if (!this->checkNumber(token))
+		throw InvalidTokenException();
+	nbr = token[0] - '0';
+	return (nbr);
+}
+
 void RPN::pushNumber(int nbr)
 {
 	this->_stack.push(nbr);
@@ -119,6 +129,7 @@ void RPN::processExpression(const std::string &expression)
 {
 	std::string token;
 	size_t 		i;
+	int 		nbr;
 
 	i = 0;
 	while (i < expression.size())
@@ -127,10 +138,14 @@ void RPN::processExpression(const std::string &expression)
 		if (token.empty())
 			continue ;
 		if (this->checkNumber(token))
-			std::cout << "nbr: " << token << std::endl;
+		{
+			nbr = this->convertToInt(token);
+			this->pushNumber(nbr);
+		}
 		else if (this->checkOperator(token))
 			std::cout << "operator: " << token << std::endl;
 		else
 			throw InvalidTokenException();
 	}
+	this->printStack();
 }
