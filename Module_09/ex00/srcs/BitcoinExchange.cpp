@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:53:19 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/30 22:14:37 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 16:19:34 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -130,8 +130,11 @@ void BitcoinExchange::loadDb(const std::string &filename)
 void BitcoinExchange::processInputFile(const std::string &filename)
 {
 	std::ifstream file;
-	std::string line;
-	
+	std::string   line;
+	std::string   date;
+	std::string   value;
+	size_t 		  pos;
+
 	file.open(filename.c_str());
 	if (!file.is_open())
 		throw CouldNotOpenFileException();
@@ -141,7 +144,15 @@ void BitcoinExchange::processInputFile(const std::string &filename)
 		throw InvalidInputException();
 	while (std::getline(file, line))
 	{
-		std::cout << line << std::endl;
+		pos = line.find('|');
+		if (pos == std::string::npos)
+		{
+			std::cerr << "Error: bad input => " << line << std::endl;
+			continue ;
+		}
+		date = line.substr(0, pos);
+		value = line.substr(pos + 1);
+		std::cout << "Date: [" << date << "]" << " | Value: [" << value << "]" << std::endl;
 	}
 	file.close();
 }
