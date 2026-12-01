@@ -6,19 +6,19 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:50:56 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 17:57:57 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 18:31:00 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef BITCOINEXCHANGE_HPP
-# define BITCOINEXCHANGE_HPP
+#define BITCOINEXCHANGE_HPP
 
-# include <exception>
-# include <iostream>
-# include <map>
-# include <string>
+#include <exception>
+#include <iostream>
+#include <map>
+#include <string>
 
-class BitcoinExchange
+class	BitcoinExchange
 {
 	private:
 		std::map<std::string, double> _db;
@@ -71,6 +71,12 @@ class BitcoinExchange
 				const char *what() const throw();
 		};
 
+		class ExchangeRateNotFoundException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+
 		std::string removeSpaces(const std::string &str);
 		int	   		convertToInt(const std::string &str);
 		double 		convertToDouble(const std::string &str);
@@ -78,6 +84,7 @@ class BitcoinExchange
 		bool   		isLeapYear(int year);
 		bool 		checkValue(double value);
 		bool   		checkDate(const std::string &date);
+		double 		getExchangeRate(const std::string &date);
 		void   		importDb(const std::string &filename);
 		void   		processExchangeFile(const std::string &filename);
 };

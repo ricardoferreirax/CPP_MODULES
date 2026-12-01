@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:53:19 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 18:14:39 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 18:38:58 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,6 +73,11 @@ const char *BitcoinExchange::ValueTooLargeException::what() const throw()
 	return ("too large a number.");
 }
 
+const char *BitcoinExchange::ExchangeRateNotFoundException::what() const throw()
+{
+	return ("no exchange rate available for this date.");
+}
+
 void BitcoinExchange::printDb()
 {
 	std::map<std::string, double>::iterator it;
@@ -85,9 +90,9 @@ void BitcoinExchange::printDb()
 
 std::string BitcoinExchange::removeSpaces(const std::string &str)
 {
-	size_t	start;
-	size_t	end;
-	size_t	len;
+	size_t start;
+	size_t end;
+	size_t len;
 
 	if (str.empty())
 		return ("");
@@ -210,6 +215,19 @@ bool BitcoinExchange::checkDate(const std::string &date)
 	return (true);
 }
 
+double BitcoinExchange::getExchangeRate(const std::string &date)
+{
+	std::map<std::string, double>::iterator it;
+	
+	if (this->_db.empty())
+		throw EmptyDbException();
+	it = this->_db.upper_bound(date);
+	if (it == this->_db.begin())
+		throw ExchangeRateNotFoundException();
+	--it;
+	return (it->second);
+}
+
 void BitcoinExchange::importDb(const std::string &filename)
 {
 	std::ifstream file;
@@ -238,6 +256,8 @@ void BitcoinExchange::importDb(const std::string &filename)
 			throw InvalidDbException();
 		this->_db[date] = price;
 	}
+	if (file.bad())
+		throw InvalidDbException();
 	file.close();
 	if (this->_db.empty())
 		throw EmptyDbException();
@@ -249,8 +269,10 @@ void BitcoinExchange::processExchangeFile(const std::string &filename)
 	std::string   line;
 	std::string   date;
 	std::string   value;
-	size_t        pos;
-	double        amount;
+	size_t 		  pos;
+	double 		  amount;
+	double 		  price;
+	double 		  res;
 
 	file.open(filename.c_str());
 	if (!file.is_open())
@@ -283,7 +305,11 @@ void BitcoinExchange::processExchangeFile(const std::string &filename)
 					throw ValueTooLargeException();
 				throw InvalidValueException();
 			}
-			std::cout << "Date: " << date << " | Amount: " << amount << std::endl;
+			price = this->getExchangeRate(date);
+			if (amount > 1 && price > std::numeric_limits<double>::max() / amount)
+				throw ValueTooLargeException();
+			res = amount * price;
+			std::cout << date << " => " << amount << " = " << res << std::endl;
 		}
 		catch (const std::exception &e)
 		{
