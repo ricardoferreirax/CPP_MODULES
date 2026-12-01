@@ -6,13 +6,13 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:53:19 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 17:44:35 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 18:14:39 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/BitcoinExchange.hpp"
 #include <fstream>
-#include <stdexcept>
+#include <limits>
 
 BitcoinExchange::BitcoinExchange()
 {
@@ -40,37 +40,37 @@ BitcoinExchange::~BitcoinExchange()
 
 const char *BitcoinExchange::CouldNotOpenFileException::what() const throw()
 {
-	return ("Could not open file.");
+	return ("could not open file.");
 }
 
 const char *BitcoinExchange::InvalidInputException::what() const throw()
 {
-	return ("Invalid exchange input format.");
+	return ("invalid exchange input format.");
 }
 
 const char *BitcoinExchange::InvalidDbException::what() const throw()
 {
-	return ("Invalid database format.");
+	return ("invalid database format.");
 }
 
 const char *BitcoinExchange::EmptyDbException::what() const throw()
 {
-	return ("Empty database.");
+	return ("empty database.");
 }
 
 const char *BitcoinExchange::InvalidValueException::what() const throw()
 {
-	return ("Value is invalid.");
+	return ("invalid value.");
 }
 
 const char *BitcoinExchange::NegativeValueException::what() const throw()
 {
-	return ("Value is negative.");
+	return ("not a positive number.");
 }
 
 const char *BitcoinExchange::ValueTooLargeException::what() const throw()
 {
-	return ("Value is too large.");
+	return ("too large a number.");
 }
 
 void BitcoinExchange::printDb()
@@ -107,12 +107,16 @@ int BitcoinExchange::convertToInt(const std::string &str)
 {
 	size_t i;
 	int    res;
+	int    digit;
 
 	i = 0;
 	res = 0;
 	while (i < str.size() && str[i] >= '0' && str[i] <= '9')
 	{
-		res = res * 10 + (str[i] - '0');
+		digit = str[i] - '0';
+		if (res > (std::numeric_limits<int>::max() - digit) / 10)
+			throw ValueTooLargeException();
+		res = res * 10 + digit;
 		i++;
 	}
 	return (res);
@@ -120,27 +124,27 @@ int BitcoinExchange::convertToInt(const std::string &str)
 
 double BitcoinExchange::convertToDouble(const std::string &str)
 {
-	size_t	i;
-	double	res;
-	double	divisor;
-	int		sign;
+	size_t i;
+	double res;
+	double factor;
+	int    sign;
 
 	i = 0;
 	res = 0;
-	divisor = 10;
+	factor = 0.1;
 	sign = 1;
 	if (str.empty())
 		throw InvalidValueException();
+	if (str[i] == '-')
+		sign = -1;
 	if (str[i] == '-' || str[i] == '+')
-	{
-		if (str[i] == '-')
-			sign = -1;
 		i++;
-	}
 	if (i == str.size() || str.substr(i) == ".")
 		throw InvalidValueException();
 	while (i < str.size() && str[i] >= '0' && str[i] <= '9')
 	{
+		if (res >= std::numeric_limits<double>::max() / 10)
+			throw ValueTooLargeException();
 		res = res * 10 + (str[i] - '0');
 		i++;
 	}
@@ -149,8 +153,8 @@ double BitcoinExchange::convertToDouble(const std::string &str)
 		i++;
 		while (i < str.size() && str[i] >= '0' && str[i] <= '9')
 		{
-			res += (str[i] - '0') / divisor;
-			divisor *= 10;
+			res += (str[i] - '0') * factor;
+			factor /= 10;
 			i++;
 		}
 	}
@@ -166,6 +170,13 @@ bool BitcoinExchange::isLeapYear(int year)
 	if (year % 100 == 0)
 		return (false);
 	if (year % 4 == 0)
+		return (true);
+	return (false);
+}
+
+bool BitcoinExchange::checkValue(double value)
+{
+	if (value >= 0 && value <= 1000)
 		return (true);
 	return (false);
 }
@@ -238,14 +249,13 @@ void BitcoinExchange::processExchangeFile(const std::string &filename)
 	std::string   line;
 	std::string   date;
 	std::string   value;
-	size_t 		  pos;
+	size_t        pos;
+	double        amount;
 
 	file.open(filename.c_str());
 	if (!file.is_open())
 		throw CouldNotOpenFileException();
-	if (!std::getline(file, line))
-		throw InvalidInputException();
-	if (line != "date | value")
+	if (!std::getline(file, line) || this->removeSpaces(line) != "date | value")
 		throw InvalidInputException();
 	while (std::getline(file, line))
 	{
@@ -255,16 +265,32 @@ void BitcoinExchange::processExchangeFile(const std::string &filename)
 			std::cerr << "Error: bad input => " << line << std::endl;
 			continue ;
 		}
-		date = line.substr(0, pos);
-		value = line.substr(pos + 1);
-		date = this->removeSpaces(date);
-		value = this->removeSpaces(value);
+		date = this->removeSpaces(line.substr(0, pos));
+		value = this->removeSpaces(line.substr(pos + 1));
 		if (!this->checkDate(date) || value.empty())
 		{
 			std::cerr << "Error: bad input => " << line << std::endl;
 			continue ;
 		}
-		std::cout << "Date: " << date << " | Value: " << value << std::endl;
+		try
+		{
+			amount = this->convertToDouble(value);
+			if (!this->checkValue(amount))
+			{
+				if (amount < 0)
+					throw NegativeValueException();
+				if (amount > 1000)
+					throw ValueTooLargeException();
+				throw InvalidValueException();
+			}
+			std::cout << "Date: " << date << " | Amount: " << amount << std::endl;
+		}
+		catch (const std::exception &e)
+		{
+			std::cerr << "Error: " << e.what() << std::endl;
+		}
 	}
+	if (file.bad())
+		throw InvalidInputException();
 	file.close();
 }

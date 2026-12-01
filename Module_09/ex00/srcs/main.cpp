@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:54:03 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 17:44:26 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 18:15:27 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,6 @@ int	main(int ac, char **av)
 		btc.importDb("data.csv");
 		// btc.printDb();
 		btc.processExchangeFile(av[1]);
-		std::cout << "file: " << av[1] << std::endl;
 	}
 	catch (const std::exception &e)
 	{

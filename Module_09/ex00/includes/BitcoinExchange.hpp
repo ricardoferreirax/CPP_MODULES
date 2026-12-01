@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:50:56 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 17:41:18 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:57:57 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -76,6 +76,7 @@ class BitcoinExchange
 		double 		convertToDouble(const std::string &str);
 		void   		printDb();
 		bool   		isLeapYear(int year);
+		bool 		checkValue(double value);
 		bool   		checkDate(const std::string &date);
 		void   		importDb(const std::string &filename);
 		void   		processExchangeFile(const std::string &filename);
