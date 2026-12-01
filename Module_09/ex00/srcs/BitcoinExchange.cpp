@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:53:19 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 16:19:34 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:29:39 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,6 +68,41 @@ void BitcoinExchange::printDb()
 	}
 }
 
+std::string BitcoinExchange::removeSpaces(const std::string &str)
+{
+	size_t	start;
+	size_t	end;
+	size_t	len;
+
+	if (str.empty())
+		return ("");
+	start = 0;
+	end = str.size() - 1;
+	while (start < str.size() && (str[start] == ' ' || str[start] == '\t'))
+		start++;
+	if (start == str.size())
+		return ("");
+	while (end > start && (str[end] == ' ' || str[end] == '\t'))
+		end--;
+	len = end - start + 1;
+	return (str.substr(start, len));
+}
+
+int BitcoinExchange::stringToInt(const std::string &str)
+{
+	size_t i;
+	int    res;
+
+	i = 0;
+	res = 0;
+	while (i < str.size())
+	{
+		res = res * 10 + (str[i] - '0');
+		i++;
+	}
+	return (res);
+}
+
 double BitcoinExchange::stringToDouble(const std::string &str)
 {
 	size_t	i;
@@ -99,14 +134,54 @@ double BitcoinExchange::stringToDouble(const std::string &str)
 	return (value);
 }
 
-void BitcoinExchange::loadDb(const std::string &filename)
+bool BitcoinExchange::isLeapYear(int year)
 {
-	double	price;
-	size_t	pos;
+	if (year % 400 == 0)
+		return (true);
+	if (year % 100 == 0)
+		return (false);
+	if (year % 4 == 0)
+		return (true);
+	return (false);
+}
 
+bool BitcoinExchange::checkDate(const std::string &date)
+{
+	int year;
+	int month;
+	int day;
+	int maxDays;
+
+	if (date.size() != 10 || date[4] != '-' || date[7] != '-')
+		return (false);
+	for (size_t i = 0; i < date.size(); i++)
+	{
+		if (i != 4 && i != 7 && (date[i] < '0' || date[i] > '9'))
+			return (false);
+	}
+	year = this->stringToInt(date.substr(0, 4));
+	month = this->stringToInt(date.substr(5, 2));
+	day = this->stringToInt(date.substr(8, 2));
+	if (year < 1 || month < 1 || month > 12 || day < 1)
+		return (false);
+	maxDays = 31;
+	if (month == 4 || month == 6 || month == 9 || month == 11)
+		maxDays = 30;
+	else if (month == 2)
+		maxDays = 28 + this->isLeapYear(year);
+	if (day > maxDays)
+		return (false);
+	return (true);
+}
+
+void BitcoinExchange::importDb(const std::string &filename)
+{
 	std::ifstream file;
-	std::string line;
-	std::string date;
+	std::string   line;
+	std::string   date;
+	double	      price;
+	size_t	      pos;
+
 	file.open(filename.c_str());
 	if (!file.is_open())
 		throw CouldNotOpenFileException();
@@ -127,7 +202,7 @@ void BitcoinExchange::loadDb(const std::string &filename)
 		throw EmptyDbException();
 }
 
-void BitcoinExchange::processInputFile(const std::string &filename)
+void BitcoinExchange::processExchangeFile(const std::string &filename)
 {
 	std::ifstream file;
 	std::string   line;
@@ -152,7 +227,14 @@ void BitcoinExchange::processInputFile(const std::string &filename)
 		}
 		date = line.substr(0, pos);
 		value = line.substr(pos + 1);
-		std::cout << "Date: [" << date << "]" << " | Value: [" << value << "]" << std::endl;
+		date = this->removeSpaces(date);
+		value = this->removeSpaces(value);
+		if (!this->checkDate(date) || value.empty())
+		{
+			std::cerr << "Error: bad input => " << line << std::endl;
+			continue ;
+		}
+		std::cout << "Date: " << date << " | Value: " << value << std::endl;
 	}
 	file.close();
 }
