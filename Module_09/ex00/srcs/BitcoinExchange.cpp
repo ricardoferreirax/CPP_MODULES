@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:53:19 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 17:29:39 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:44:35 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,7 @@ const char *BitcoinExchange::CouldNotOpenFileException::what() const throw()
 
 const char *BitcoinExchange::InvalidInputException::what() const throw()
 {
-	return ("Invalid input format.");
+	return ("Invalid exchange input format.");
 }
 
 const char *BitcoinExchange::InvalidDbException::what() const throw()
@@ -56,6 +56,21 @@ const char *BitcoinExchange::InvalidDbException::what() const throw()
 const char *BitcoinExchange::EmptyDbException::what() const throw()
 {
 	return ("Empty database.");
+}
+
+const char *BitcoinExchange::InvalidValueException::what() const throw()
+{
+	return ("Value is invalid.");
+}
+
+const char *BitcoinExchange::NegativeValueException::what() const throw()
+{
+	return ("Value is negative.");
+}
+
+const char *BitcoinExchange::ValueTooLargeException::what() const throw()
+{
+	return ("Value is too large.");
 }
 
 void BitcoinExchange::printDb()
@@ -88,14 +103,14 @@ std::string BitcoinExchange::removeSpaces(const std::string &str)
 	return (str.substr(start, len));
 }
 
-int BitcoinExchange::stringToInt(const std::string &str)
+int BitcoinExchange::convertToInt(const std::string &str)
 {
 	size_t i;
 	int    res;
 
 	i = 0;
 	res = 0;
-	while (i < str.size())
+	while (i < str.size() && str[i] >= '0' && str[i] <= '9')
 	{
 		res = res * 10 + (str[i] - '0');
 		i++;
@@ -103,20 +118,30 @@ int BitcoinExchange::stringToInt(const std::string &str)
 	return (res);
 }
 
-double BitcoinExchange::stringToDouble(const std::string &str)
+double BitcoinExchange::convertToDouble(const std::string &str)
 {
 	size_t	i;
-	double	value;
+	double	res;
 	double	divisor;
+	int		sign;
 
 	i = 0;
-	value = 0;
+	res = 0;
 	divisor = 10;
+	sign = 1;
 	if (str.empty())
-		throw InvalidDbException();
+		throw InvalidValueException();
+	if (str[i] == '-' || str[i] == '+')
+	{
+		if (str[i] == '-')
+			sign = -1;
+		i++;
+	}
+	if (i == str.size() || str.substr(i) == ".")
+		throw InvalidValueException();
 	while (i < str.size() && str[i] >= '0' && str[i] <= '9')
 	{
-		value = value * 10 + (str[i] - '0');
+		res = res * 10 + (str[i] - '0');
 		i++;
 	}
 	if (i < str.size() && str[i] == '.')
@@ -124,14 +149,14 @@ double BitcoinExchange::stringToDouble(const std::string &str)
 		i++;
 		while (i < str.size() && str[i] >= '0' && str[i] <= '9')
 		{
-			value += (str[i] - '0') / divisor;
+			res += (str[i] - '0') / divisor;
 			divisor *= 10;
 			i++;
 		}
 	}
-	if (i != str.size() || str == ".")
-		throw InvalidDbException();
-	return (value);
+	if (i != str.size())
+		throw InvalidValueException();
+	return (res * sign);
 }
 
 bool BitcoinExchange::isLeapYear(int year)
@@ -159,9 +184,9 @@ bool BitcoinExchange::checkDate(const std::string &date)
 		if (i != 4 && i != 7 && (date[i] < '0' || date[i] > '9'))
 			return (false);
 	}
-	year = this->stringToInt(date.substr(0, 4));
-	month = this->stringToInt(date.substr(5, 2));
-	day = this->stringToInt(date.substr(8, 2));
+	year = this->convertToInt(date.substr(0, 4));
+	month = this->convertToInt(date.substr(5, 2));
+	day = this->convertToInt(date.substr(8, 2));
 	if (year < 1 || month < 1 || month > 12 || day < 1)
 		return (false);
 	maxDays = 31;
@@ -179,14 +204,15 @@ void BitcoinExchange::importDb(const std::string &filename)
 	std::ifstream file;
 	std::string   line;
 	std::string   date;
-	double	      price;
-	size_t	      pos;
+	double 		  price;
+	size_t 		  pos;
 
 	file.open(filename.c_str());
 	if (!file.is_open())
 		throw CouldNotOpenFileException();
-	std::getline(file, line);
-	if (line.empty())
+	if (!std::getline(file, line))
+		throw EmptyDbException();
+	if (line != "date,exchange_rate")
 		throw InvalidDbException();
 	while (std::getline(file, line))
 	{
@@ -194,7 +220,11 @@ void BitcoinExchange::importDb(const std::string &filename)
 		if (pos == std::string::npos)
 			throw InvalidDbException();
 		date = line.substr(0, pos);
-		price = this->stringToDouble(line.substr(pos + 1));
+		if (!this->checkDate(date))
+			throw InvalidDbException();
+		price = this->convertToDouble(line.substr(pos + 1));
+		if (price < 0)
+			throw InvalidDbException();
 		this->_db[date] = price;
 	}
 	file.close();
