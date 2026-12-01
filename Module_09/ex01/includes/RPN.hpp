@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:08:03 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 21:48:44 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 23:07:31 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@
 #include <string>
 #include <exception>
 #include <cstddef>
+#include <limits>
 
 class	RPN
 {
@@ -29,6 +30,8 @@ class	RPN
 		bool 		checkOperator(const std::string &token);
 		int 		convertToInt(const std::string &str);
 		std::string extractToken(const std::string &expression, size_t &pos);
+		void 		processOperator(char op);
+		int 		doOperation(int left, int right, char op);
 
 	public:
 		RPN();
@@ -43,6 +46,24 @@ class	RPN
 		};
 
 		class InvalidTokenException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+
+		class NeedMoreOperandsException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+
+		class ZeroDivisionException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+		
+		class OverflowException : public std::exception
 		{
 			public:
 				const char *what() const throw();

@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:07:11 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 21:51:43 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 23:05:52 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,8 +15,8 @@
 int	main(int ac, char **av)
 {
 	RPN	rpn;
+
 	std::cout << std::endl;
-	
 	if (ac != 2)
 	{
 		std::cerr << "Error" << std::endl;

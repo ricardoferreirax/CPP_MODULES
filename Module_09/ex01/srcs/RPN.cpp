@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:09:35 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 21:47:34 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/01 23:07:47 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,6 +44,21 @@ const char *RPN::EmptyStackException::what() const throw()
 const char *RPN::InvalidTokenException::what() const throw()
 {
 	return ("invalid token.");
+}
+
+const char *RPN::NeedMoreOperandsException::what() const throw()
+{
+	return ("need more operands.");
+}
+
+const char *RPN::ZeroDivisionException::what() const throw()
+{
+	return ("division by zero.");
+}
+
+const char *RPN::OverflowException::what() const throw()
+{
+	return ("integer overflow.");
 }
 
 bool RPN::isSpace(char c)
@@ -111,6 +126,48 @@ void RPN::printStack()
 	std::cout << std::endl;
 }
 
+int RPN::doOperation(int left, int right, char op)
+{
+	long res;
+
+	switch (op)
+	{
+		case '+':
+			res = static_cast<long>(left) + right;
+			break ;
+		case '-':
+			res = static_cast<long>(left) - right;
+			break ;
+		case '*':
+			res = static_cast<long>(left) * right;
+			break ;
+		case '/':
+			if (right == 0)
+				throw ZeroDivisionException();
+			res = static_cast<long>(left) / right;
+			break ;
+		default:
+			throw InvalidTokenException();
+	}
+	if (res > std::numeric_limits<int>::max() || res < std::numeric_limits<int>::min())
+		throw OverflowException();
+	return (static_cast<int>(res));
+}
+
+void RPN::processOperator(char op)
+{
+	int left;
+	int right;
+	int res;
+
+	if (this->_stack.size() < 2)
+		throw NeedMoreOperandsException();
+	right = this->popNumber();
+	left = this->popNumber();
+	res = this->doOperation(left, right, op);
+	this->pushNumber(res);
+}
+
 std::string RPN::extractToken(const std::string &expression, size_t &i)
 {
 	std::string token;
@@ -143,7 +200,7 @@ void RPN::processExpression(const std::string &expression)
 			this->pushNumber(nbr);
 		}
 		else if (this->checkOperator(token))
-			std::cout << "operator: " << token << std::endl;
+			this->processOperator(token[0]);
 		else
 			throw InvalidTokenException();
 	}
