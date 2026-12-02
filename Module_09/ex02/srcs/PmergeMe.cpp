@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/12 17:50:12 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/18 23:22:47 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 03:01:07 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,36 +15,7 @@
 
 PmergeMe::PmergeMe()
 {
-	std::cout << "PmergeMe constructor called." << std::endl;
-}
-
-PmergeMe::PmergeMe(int ac, char **av)
-{
-	std::string input;
-	int			nb;
-	int			digit;
-
-	if (ac < 2)
-		throw std::invalid_argument("No numbers provided.");
-	for (int i = 1; i < ac; i++)
-	{
-		nb = 0;
-		input = av[i];
-		if (input.empty())
-			throw std::invalid_argument("Empty argument.");
-		for (size_t j = 0; j < input.size(); j++)
-		{
-			if (input[j] < '0' || input[j] > '9')
-				throw std::invalid_argument("Invalid number.");
-			digit = input[j] - '0';
-			if (nb > (INT_MAX - digit) / 10)
-				throw std::out_of_range("Integer overflow.");
-			nb = nb * 10 + digit;
-		}
-		if (nb == 0)
-			throw std::invalid_argument("Number must be positive.");
-		this->_nbrs.push_back(nb);
-	}
+	// std::cout << "PmergeMe constructor called." << std::endl;
 }
 
 PmergeMe::PmergeMe(const PmergeMe &other)
@@ -69,7 +40,65 @@ PmergeMe &PmergeMe::operator=(const PmergeMe &other)
 
 PmergeMe::~PmergeMe()
 {
-	std::cout << "PmergeMe destructor called." << std::endl;
+	// std::cout << "PmergeMe destructor called." << std::endl;
+}
+
+const char *PmergeMe::NoNumbersException::what() const throw()
+{
+	return ("No numbers provided.");
+}
+
+const char *PmergeMe::EmptyArgumentException::what() const throw()
+{
+	return ("Empty argument.");
+}
+
+const char *PmergeMe::InvalidNumberException::what() const throw()
+{
+	return ("Invalid number.");
+}
+
+const char *PmergeMe::NonPositiveNumberException::what() const throw()
+{
+	return ("Input numbers must be positive.");
+}
+
+const char *PmergeMe::OverflowException::what() const throw()
+{
+	return ("Integer overflow.");
+}
+
+int PmergeMe::convertToInt(const std::string &token)
+{
+	size_t i;
+	int    nbr;
+	int    digit;
+
+	if (token.empty())
+		throw EmptyArgumentException();
+	i = 0;
+	nbr = 0;
+	while (i < token.size())
+	{
+		if (token[i] < '0' || token[i] > '9')
+			throw InvalidNumberException();
+		digit = token[i] - '0';
+		if (nbr > (INT_MAX - digit) / 10)
+			throw OverflowException();
+		nbr = nbr * 10 + digit;
+		i++;
+	}
+	if (nbr <= 0)
+		throw NonPositiveNumberException();
+	return (nbr);
+}
+
+void PmergeMe::addNumber(const std::string &token)
+{
+	int nbr;
+
+	nbr = this->convertToInt(token);
+	this->_nbrs.push_back(nbr);
 }
 
 void PmergeMe::swap_groups(size_t a, size_t b, size_t group_len)

@@ -6,19 +6,20 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/12 17:48:14 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/17 22:02:39 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 03:02:41 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef PMERGEME_HPP
-# define PMERGEME_HPP
+#define PMERGEME_HPP
 
-# include <climits>
-# include <cstddef>
-# include <iostream>
-# include <stdexcept>
-# include <string>
-# include <vector>
+#include <climits>
+#include <cstddef>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <exception>
 
 typedef struct s_group
 {
@@ -41,6 +42,8 @@ class PmergeMe
 		std::vector<t_group> _main_chain; // store main chain groups idxs
 		std::vector<t_group> _losers; // store losers groups idxs
 
+		bool 	checkNumber(const std::string &token);
+		int 	convertToInt(const std::string &token);
 		t_group create_group(size_t pos, size_t group_size) const;
 		size_t 	find_insert_pos(const t_group &loser, size_t limit) const;
 		void 	swap_groups(size_t first, size_t second, size_t group_size);
@@ -52,12 +55,41 @@ class PmergeMe
 
 	public:
 		PmergeMe();
-		PmergeMe(int ac, char **av);
 		PmergeMe(const PmergeMe &other);
 		PmergeMe &operator=(const PmergeMe &other);
 		~PmergeMe();
 
-		void	validate_input(int ac, char **av);
+		class NoNumbersException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+
+		class EmptyArgumentException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+
+		class InvalidNumberException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+
+		class NonPositiveNumberException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+
+		class OverflowException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+
+		void	addNumber(const std::string &token);
 		void	print_nbrs(size_t group_size) const;
 		void	ford_johnson_sort(size_t group_size);
 };

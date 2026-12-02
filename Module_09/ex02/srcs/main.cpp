@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/12 17:53:13 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/11/17 22:01:18 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 02:58:58 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,10 +15,22 @@
 
 int	main(int ac, char **av)
 {
+	PmergeMe	pmerge;
+	int			i;
+
+	if (ac < 2)
+	{
+		std::cerr << "Error: No numbers provided." << std::endl;
+		return (1);
+	}
 	try
 	{
-		PmergeMe pmerge(ac, av);
-		std::cout << std::endl;
+		i = 1;
+		while (i < ac)
+		{
+			pmerge.addNumber(av[i]);
+			i++;
+		}
 		pmerge.print_nbrs(0);
 		pmerge.ford_johnson_sort(1);
 	}
