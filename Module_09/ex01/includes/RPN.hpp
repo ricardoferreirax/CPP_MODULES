@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:08:03 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 23:07:31 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 00:07:22 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,8 @@ class	RPN
 		bool 		checkNumber(const std::string &token);
 		bool 		checkOperator(const std::string &token);
 		int 		convertToInt(const std::string &str);
-		std::string extractToken(const std::string &expression, size_t &pos);
+		void 		clearStack();
+		void 		validateExpression(const std::string &expr);
 		void 		processOperator(char op);
 		int 		doOperation(int left, int right, char op);
 
@@ -39,13 +40,19 @@ class	RPN
 		RPN &operator=(const RPN &other);
 		~RPN();
 
-		class EmptyStackException : public std::exception
+		class InvalidTokenException : public std::exception
 		{
 			public:
 				const char *what() const throw();
 		};
 
-		class InvalidTokenException : public std::exception
+		class InvalidNumberException : public std::exception
+		{
+			public:
+				const char *what() const throw();
+		};
+
+		class InvalidExpressionException : public std::exception
 		{
 			public:
 				const char *what() const throw();
@@ -62,17 +69,15 @@ class	RPN
 			public:
 				const char *what() const throw();
 		};
-		
+
 		class OverflowException : public std::exception
 		{
 			public:
 				const char *what() const throw();
 		};
 
-		void pushNumber(int nbr);
-		int  popNumber();
 		void printStack();
-		void processExpression(const std::string &expression);
+		int	 processExpression(const std::string &expr);
 };
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:09:35 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 23:07:47 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 00:14:39 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,18 +14,18 @@
 
 RPN::RPN()
 {
-	std::cout << "Default constructor called" << std::endl;
+	// std::cout << "Default constructor called" << std::endl;
 }
 
 RPN::RPN(const RPN &other)
 {
-	std::cout << "Copy constructor called" << std::endl;
+	// std::cout << "Copy constructor called" << std::endl;
 	this->_stack = other._stack;
 }
 
 RPN &RPN::operator=(const RPN &other)
 {
-	std::cout << "Copy assignment operator called" << std::endl;
+	// std::cout << "Copy assignment operator called" << std::endl;
 	if (this != &other)
 		this->_stack = other._stack;
 	return (*this);
@@ -33,32 +33,37 @@ RPN &RPN::operator=(const RPN &other)
 
 RPN::~RPN()
 {
-	std::cout << "Destructor called" << std::endl;
-}
-
-const char *RPN::EmptyStackException::what() const throw()
-{
-	return ("empty stack.");
+	// std::cout << "Destructor called" << std::endl;
 }
 
 const char *RPN::InvalidTokenException::what() const throw()
 {
-	return ("invalid token.");
+	return ("Invalid token.");
+}
+
+const char *RPN::InvalidNumberException::what() const throw()
+{
+	return ("Input numbers must be less than 10.");
+}
+
+const char *RPN::InvalidExpressionException::what() const throw()
+{
+	return ("Invalid expression.");
 }
 
 const char *RPN::NeedMoreOperandsException::what() const throw()
 {
-	return ("need more operands.");
+	return ("Need more operands.");
 }
 
 const char *RPN::ZeroDivisionException::what() const throw()
 {
-	return ("division by zero.");
+	return ("Division by zero.");
 }
 
 const char *RPN::OverflowException::what() const throw()
 {
-	return ("integer overflow.");
+	return ("Integer overflow.");
 }
 
 bool RPN::isSpace(char c)
@@ -68,9 +73,18 @@ bool RPN::isSpace(char c)
 
 bool RPN::checkNumber(const std::string &token)
 {
-	if (token.size() == 1 && token[0] >= '0' && token[0] <= '9')
-		return (true);
-	return (false);
+	size_t i;
+
+	if (token.empty())
+		return (false);
+	i = 0;
+	while (i < token.size())
+	{
+		if (token[i] < '0' || token[i] > '9')
+			return (false);
+		i++;
+	}
+	return (true);
 }
 
 bool RPN::checkOperator(const std::string &token)
@@ -87,28 +101,26 @@ bool RPN::checkOperator(const std::string &token)
 
 int RPN::convertToInt(const std::string &token)
 {
+	size_t i;
 	int nbr;
 
 	if (!this->checkNumber(token))
 		throw InvalidTokenException();
-	nbr = token[0] - '0';
+	i = 0;
+	while (i < token.size() && token[i] == '0')
+		i++;
+	if (i == token.size())
+		return (0);
+	if (token.size() - i > 1)
+		throw InvalidNumberException();
+	nbr = token[i] - '0';
 	return (nbr);
 }
 
-void RPN::pushNumber(int nbr)
+void RPN::clearStack()
 {
-	this->_stack.push(nbr);
-}
-
-int RPN::popNumber()
-{
-	int	nbr;
-
-	if (this->_stack.empty())
-		throw EmptyStackException();
-	nbr = this->_stack.top();
-	this->_stack.pop();
-	return (nbr);
+	while (!this->_stack.empty())
+		this->_stack.pop();
 }
 
 void RPN::printStack()
@@ -124,6 +136,44 @@ void RPN::printStack()
 		tmp.pop();
 	}
 	std::cout << std::endl;
+}
+
+void RPN::validateExpression(const std::string &expr)
+{
+	std::string token;
+	size_t		i;
+	size_t		count;
+
+	i = 0;
+	count = 0;
+	while (i < expr.size())
+	{
+		token.clear();
+		while (i < expr.size() && this->isSpace(expr[i]))
+			i++;
+		while (i < expr.size() && !this->isSpace(expr[i]))
+		{
+			token += expr[i];
+			i++;
+		}
+		if (token.empty())
+			continue ;
+		if (this->checkNumber(token))
+		{
+			this->convertToInt(token);
+			count++;
+		}
+		else if (this->checkOperator(token))
+		{
+			if (count < 2)
+				throw NeedMoreOperandsException();
+			count--;
+		}
+		else
+			throw InvalidTokenException();
+	}
+	if (count != 1)
+		throw InvalidExpressionException();
 }
 
 int RPN::doOperation(int left, int right, char op)
@@ -162,47 +212,45 @@ void RPN::processOperator(char op)
 
 	if (this->_stack.size() < 2)
 		throw NeedMoreOperandsException();
-	right = this->popNumber();
-	left = this->popNumber();
+	right = this->_stack.top();
+	this->_stack.pop();
+	left = this->_stack.top();
+	this->_stack.pop();
 	res = this->doOperation(left, right, op);
-	this->pushNumber(res);
+	this->_stack.push(res);
 }
 
-std::string RPN::extractToken(const std::string &expression, size_t &i)
-{
-	std::string token;
-	
-	while (i < expression.size() && this->isSpace(expression[i]))
-		i++;
-	while (i < expression.size() && !this->isSpace(expression[i]))
-	{
-		token += expression[i];
-		i++;
-	}
-	return (token);
-}
-
-void RPN::processExpression(const std::string &expression)
+int RPN::processExpression(const std::string &expr)
 {
 	std::string token;
 	size_t 		i;
 	int 		nbr;
+	int 		res;
 
+	this->clearStack();
+	this->validateExpression(expr);
 	i = 0;
-	while (i < expression.size())
+	while (i < expr.size())
 	{
-		token = this->extractToken(expression, i);
+		token.clear();
+		while (i < expr.size() && this->isSpace(expr[i]))
+			i++;
+		while (i < expr.size() && !this->isSpace(expr[i]))
+		{
+			token += expr[i];
+			i++;
+		}
 		if (token.empty())
 			continue ;
 		if (this->checkNumber(token))
 		{
 			nbr = this->convertToInt(token);
-			this->pushNumber(nbr);
+			this->_stack.push(nbr);
 		}
-		else if (this->checkOperator(token))
-			this->processOperator(token[0]);
 		else
-			throw InvalidTokenException();
+			this->processOperator(token[0]);
 	}
-	this->printStack();
+	res = this->_stack.top();
+	this->_stack.pop();
+	return (res);
 }
