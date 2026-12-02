@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/12 17:48:14 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/02 03:20:19 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 03:36:17 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,14 +43,14 @@ class PmergeMe
 		size_t 				 _comparisons;
 
 		int 	convertToInt(const std::string &token);
-		t_group create_group(size_t pos, size_t group_size) const;
-		size_t 	find_insert_pos(const t_group &loser, size_t limit);
-		void 	swap_groups(size_t first, size_t second, size_t group_size);
-		void 	print_group(const t_group &group) const;
-		void 	print_chains(bool show_pairs) const;
-		void 	insert_pend_losers();
+		t_group createGroup(size_t pos, size_t group_size) const;
+		size_t 	findInsertPos(const t_group &loser, size_t limit);
+		void 	sortPairs(size_t group_size);
+		void 	printGroup(const t_group &group) const;
+		void 	printChains(bool show_pairs) const;
+		void 	insertPendLosers();
 
-		std::vector<size_t> jacobsthal_order() const;
+		std::vector<size_t> jacobsthalOrder() const;
 
 	public:
 		PmergeMe();
@@ -84,10 +84,10 @@ class PmergeMe
 
 		void	addNumber(const std::string &token);
 		bool 	isSorted() const;
-		void	print_nbrs(size_t group_size) const;
+		void	printNbrs(size_t group_size) const;
 		size_t  getComparisons() const;
 		size_t  getMaxComparisons() const;
-		void	ford_johnson_sort(size_t group_size);
+		void	fordJohnsonSort(size_t group_size);
 };
 
 #endif
