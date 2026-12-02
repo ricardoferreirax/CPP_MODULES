@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/12 17:50:12 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/02 03:01:07 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 03:21:02 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 PmergeMe::PmergeMe()
 {
 	// std::cout << "PmergeMe constructor called." << std::endl;
+	this->_comparisons = 0;
 }
 
 PmergeMe::PmergeMe(const PmergeMe &other)
@@ -24,6 +25,7 @@ PmergeMe::PmergeMe(const PmergeMe &other)
 	this->_pairs = other._pairs;
 	this->_main_chain = other._main_chain;
 	this->_losers = other._losers;
+	this->_comparisons = other._comparisons;
 }
 
 PmergeMe &PmergeMe::operator=(const PmergeMe &other)
@@ -34,6 +36,7 @@ PmergeMe &PmergeMe::operator=(const PmergeMe &other)
 		this->_pairs = other._pairs;
 		this->_main_chain = other._main_chain;
 		this->_losers = other._losers;
+		this->_comparisons = other._comparisons;
 	}
 	return (*this);
 }
@@ -43,9 +46,9 @@ PmergeMe::~PmergeMe()
 	// std::cout << "PmergeMe destructor called." << std::endl;
 }
 
-const char *PmergeMe::NoNumbersException::what() const throw()
+size_t PmergeMe::getComparisons() const
 {
-	return ("No numbers provided.");
+	return (this->_comparisons);
 }
 
 const char *PmergeMe::EmptyArgumentException::what() const throw()
@@ -99,6 +102,38 @@ void PmergeMe::addNumber(const std::string &token)
 
 	nbr = this->convertToInt(token);
 	this->_nbrs.push_back(nbr);
+}
+
+bool PmergeMe::isSorted() const
+{
+	size_t i;
+
+	i = 1;
+	while (i < this->_nbrs.size())
+	{
+		if (this->_nbrs[i - 1] > this->_nbrs[i])
+			return (false);
+		i++;
+	}
+	return (true);
+}
+
+size_t PmergeMe::getMaxComparisons() const
+{
+	size_t total;
+	size_t power;
+
+	total = 0;
+	for (size_t k = 1; k <= this->_nbrs.size(); k++)
+	{
+		power = 4;
+		while (power < 3 * k)
+		{
+			power *= 2;
+			total++;
+		}
+	}
+	return (total);
 }
 
 void PmergeMe::swap_groups(size_t a, size_t b, size_t group_len)
@@ -202,7 +237,7 @@ void PmergeMe::print_chains(bool show_pairs) const
 // Since loser cannot be greater than its associated winner, we need to search before winner.
 // Limit represents winner's curr idx -> binary search uses range [0, limit[.
 // The function returns pos where loser should be inserted to keep main chain ordered.
-size_t PmergeMe::find_insert_pos(const t_group &loser, size_t limit) const
+size_t PmergeMe::find_insert_pos(const t_group &loser, size_t limit)
 {
 	size_t left;
 	size_t right;
@@ -217,6 +252,7 @@ size_t PmergeMe::find_insert_pos(const t_group &loser, size_t limit) const
 	{
 		mid = left + (right - left) / 2; // get mid idx of main chain
 		mid_max = this->_main_chain[mid].nbrs[this->_main_chain[mid].nbrs.size() - 1]; // get max nbr of mid group
+		this->_comparisons++; // count comparison
 		if (loser_max < mid_max)
 			right = mid; // belongs before mid->continue search in left half
 		else
@@ -302,6 +338,8 @@ void PmergeMe::ford_johnson_sort(size_t group_len)
 	size_t			 pos; // starting pos in _nbrs
 	size_t			 complete_groups;
 
+	if (group_len == 1)
+		this->_comparisons = 0;
 	if (group_len == 0 || group_len > this->_nbrs.size() / 2)
 		return ; // base case: there arent enough nbrs to form two groups of group_len
 	pair_len = group_len * 2;
@@ -309,6 +347,7 @@ void PmergeMe::ford_johnson_sort(size_t group_len)
 	for (size_t i = 0; i < this->_nbrs.size() / pair_len; i++)
 	{
 		pos = i * pair_len; // starting pos of curr pair
+		this->_comparisons++; // count comparison of max of two groups
 		if (this->_nbrs[pos + group_len - 1] > this->_nbrs[pos + pair_len - 1]) // compare max of two groups
 			swap_groups(pos, pos + group_len, group_len); // swap groups if left group is greater
 	}
