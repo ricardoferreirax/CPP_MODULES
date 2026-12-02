@@ -6,23 +6,24 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/12 17:53:13 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/02 21:43:04 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 22:15:55 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/PmergeMe.hpp"
 #include <ctime>
 
-// purpose is to implement Ford-Johnson sorting algorithm - Merge-Insertion Sort, using
-// two different containers: std::vector and std::deque. program receives a sequence of 
-// ints, validates them, sorts them in ascending order and measures the time required
-// by each container to perform both data management and sorting operations.
-//
-// Ford-Johnson is a comparison sorting algorithm designed to minimize nbr of comparisons 
-// required to sort a sequence. It combines pair comparisons, recursive sorting and binary 
-// insertion, using Jacobsthal sequence to determine an efficient insertion order.
-// idea is to use information obtained from previous comparisons to reduce search range when 
-// inserting elements, avoiding unnecessary comparisons.
+// goal is to implement Ford-Johnson sorting algorithm, also known as Merge-Insertion Sort, 
+// using two different containers: `std::vector` and `std::deque`.
+// program receives a sequence of ints, validates and sorts them in ascending order, and 
+// measures the execution time of each container.
+// Ford-Johnson aims to minimize the number of element comparisons. It combines pairwise 
+// comparisons, recursive sorting of winners and binary insertion of losers.
+// Jacobsthal sequence determines an efficient insertion order, keeping binary search ranges within 
+// optimal limits of the form 2^k − 1. Additionally, each loser is searched only before its associated 
+// winner, taking advantage of information obtained from previous comparisons.
+// main objective is to understand how to reduce unnecessary comparisons and how different container 
+// structures affect the performance of the same sorting algorithm.
 
 int	main(int ac, char **av)
 {
@@ -135,8 +136,8 @@ void PmergeMe::printGroups(size_t group_len, ContainerType type, bool show_pairs
 		for (size_t side = 0; side < 2; side++)
 		{
 			std::cout << (side == 0 ? "Losers : " : "Winners: ");
-			for (size_t i = side * half; i < (size / group_len) * group_len; i
-				+= group_len)
+			for (size_t i = side * half; i < (size / group_len) * group_len; 
+				i += group_len)
 			{
 				std::cout << "[";
 				for (size_t j = i; j < i + half; j++)
@@ -158,7 +159,6 @@ void PmergeMe::printGroups(size_t group_len, ContainerType type, bool show_pairs
 	std::cout << std::endl;
 }
 
-//
 // implementing same algorithm with two different containers allows us to understand how memory 
 // organization and operations affect the overall performance, even when using same sorting strategy.
 
