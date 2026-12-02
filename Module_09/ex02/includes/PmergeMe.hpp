@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 04:54:54 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/02 05:56:59 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 06:02:01 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -115,7 +115,7 @@ class	PmergeMe
 		};
 
 		void		addNumber(const std::string &token, ContainerType type);
-		void		printNbrs(size_t group_len, ContainerType type) const;
+		void		printNbrs(ContainerType type) const;
 		size_t 		getComparisons(ContainerType type) const;
 		size_t 		getMaxComparisons() const;
 		void 		fordJohnsonSortVector(size_t group_len);
