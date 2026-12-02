@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 04:54:54 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/02 06:21:29 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 21:43:51 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,9 +83,9 @@ class	PmergeMe
 		void 		insertPendLosersDeque();
 		std::deque<size_t> jacobsthalOrderDeque() const;
 
-		void 		printGroups(size_t group_len, ContainerType type) const;
+		void 		printGroups(size_t group_len, ContainerType type, bool show_pairs, bool show_vector) const;
 		void 		printGroup(size_t pos, bool is_pending, ContainerType type) const;
-		void 		printChains(ContainerType type) const;
+		void 		printChains(ContainerType type, bool after_insertion) const;
 
 	public:
 		PmergeMe();
