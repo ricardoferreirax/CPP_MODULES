@@ -6,16 +6,18 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/12 17:53:13 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/02 03:31:10 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 05:24:39 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/PmergeMe.hpp"
-#include <iostream>
 #include <iomanip>
+#include <iostream>
 
 int	main(int ac, char **av)
 {
+	PmergeMe	pmerge;
+
 	if (ac < 2)
 	{
 		std::cerr << "Error: No numbers provided." << std::endl;
@@ -23,24 +25,33 @@ int	main(int ac, char **av)
 	}
 	try
 	{
-		PmergeMe pmerge;
-
 		for (int i = 1; i < ac; i++)
-			pmerge.addNumber(av[i]);
-		pmerge.printNbrs(0);
-		pmerge.fordJohnsonSort(1);
-		std::cout << "\nfinal result:" << std::endl;
-		pmerge.printNbrs(0);
-		if (pmerge.isSorted())
-			std::cout << "vector is sorted." << std::endl;
+		{
+			pmerge.addNumber(av[i], VECTOR);
+			pmerge.addNumber(av[i], DEQUE);
+		}
+		std::cout << "\n========== VECTOR ==========\n" << std::endl;
+		pmerge.printNbrs(0, VECTOR);
+		pmerge.fordJohnsonSortVector(1);
+		std::cout << "\nFinal vector:" << std::endl;
+		pmerge.printNbrs(0, VECTOR);
+		std::cout << "\n========== DEQUE ==========\n" << std::endl;
+		pmerge.printNbrs(0, DEQUE);
+		pmerge.fordJohnsonSortDeque(1);
+		std::cout << "Final deque:" << std::endl;
+		pmerge.printNbrs(0, DEQUE);
+		
+		if (pmerge.isSorted(VECTOR))
+			std::cout << "Vector is sorted." << std::endl;
 		else
-			std::cout << "vector is not sorted." << std::endl;
-		std::cout << "comparisons: " << pmerge.getComparisons() << std::endl;
+			std::cout << "Vector is not sorted." << std::endl;
+		if (pmerge.isSorted(DEQUE))
+			std::cout << "Deque is sorted." << std::endl;
+		else
+			std::cout << "Deque is not sorted." << std::endl;
+		std::cout << "\nvector comparisons: " << pmerge.getComparisons(VECTOR) << std::endl;
+		std::cout << "deque comparisons: " << pmerge.getComparisons(DEQUE) << std::endl;
 		std::cout << "max comparisons: " << pmerge.getMaxComparisons() << std::endl;
-		if (pmerge.getComparisons() <= pmerge.getMaxComparisons())
-			std::cout << "comparison limit respected." << std::endl;
-		else
-			std::cout << "comparison limit exceeded." << std::endl;
 	}
 	catch (const std::exception &e)
 	{
@@ -50,35 +61,51 @@ int	main(int ac, char **av)
 	return (0);
 }
 
-void PmergeMe::printNbrs(size_t group_len) const
+void PmergeMe::printNbrs(size_t group_len, ContainerType type) const
 {
-	std::cout << "Vector:";
-	for (size_t i = 0; i < this->_nbrs.size(); i++)
+	size_t size;
+	int nbr;
+
+	if (type == VECTOR)
 	{
+		size = this->_vecnbrs.size();
+		std::cout << "Vector:";
+	}
+	else
+	{
+		size = this->_deqnbrs.size();
+		std::cout << "Deque: ";
+	}
+	for (size_t i = 0; i < size; i++)
+	{
+		if (type == VECTOR)
+			nbr = this->_vecnbrs[i];
+		else
+			nbr = this->_deqnbrs[i];
 		if (group_len > 0 && i % group_len == 0)
 			std::cout << " [";
 		else
 			std::cout << " ";
-		std::cout << std::setw(2) << this->_nbrs[i];
-		if (group_len > 0 && ((i + 1) % group_len == 0 || i == this->_nbrs.size() - 1))
+		std::cout << std::setw(2) << nbr;
+		if (group_len > 0 && ((i + 1) % group_len == 0 || i == size - 1))
 			std::cout << "]";
 	}
 	std::cout << std::endl;
 	std::cout << "Index: ";
-	for (size_t i = 0; i < this->_nbrs.size(); i++)
+	for (size_t i = 0; i < size; i++)
 	{
 		if (group_len > 0 && i % group_len == 0)
 			std::cout << " [";
 		else
 			std::cout << " ";
 		std::cout << std::setw(2) << i;
-		if (group_len > 0 && ((i + 1) % group_len == 0 || i == this->_nbrs.size() - 1))
+		if (group_len > 0 && ((i + 1) % group_len == 0 || i == size - 1))
 			std::cout << "]";
 	}
 	std::cout << std::endl << std::endl;
 }
 
-void PmergeMe::printGroup(const t_group &group) const
+void PmergeMe::printGroup(const t_vec_group &group) const
 {
 	std::cout << "(" << group.id << ")[";
 	for (size_t i = 0; i < group.nbrs.size(); i++)
@@ -90,23 +117,65 @@ void PmergeMe::printGroup(const t_group &group) const
 	std::cout << "]";
 }
 
-void PmergeMe::printChains(bool show_pairs) const
+void PmergeMe::printGroup(const t_deq_group &group) const
 {
+	std::cout << "(" << group.id << ")[";
+	for (size_t i = 0; i < group.nbrs.size(); i++)
+	{
+		if (i > 0)
+			std::cout << " ";
+		std::cout << group.nbrs[i];
+	}
+	std::cout << "]";
+}
+
+void PmergeMe::printChains(bool show_pairs, ContainerType type) const
+{
+	size_t pairs_size;
+	size_t losers_size;
+	size_t main_size;
+	size_t pair_id;
+
+	if (type == VECTOR)
+	{
+		pairs_size = this->_vec_pairs.size();
+		losers_size = this->_vec_losers.size();
+		main_size = this->_vec_main_chain.size();
+	}
+	else
+	{
+		pairs_size = this->_deq_pairs.size();
+		losers_size = this->_deq_losers.size();
+		main_size = this->_deq_main_chain.size();
+	}
 	if (show_pairs)
 	{
-		for (size_t i = 0; i < this->_pairs.size(); i++)
+		for (size_t i = 0; i < pairs_size; i++)
 		{
-			std::cout << "Pair " << this->_pairs[i].pair_id << ": ";
+			if (type == VECTOR)
+				pair_id = this->_vec_pairs[i].pair_id;
+			else
+				pair_id = this->_deq_pairs[i].pair_id;
+			std::cout << "Pair " << pair_id << ": ";
 			std::cout << "Loser ";
-			printGroup(this->_pairs[i].loser);
+			if (type == VECTOR)
+				this->printGroup(this->_vec_pairs[i].loser);
+			else
+				this->printGroup(this->_deq_pairs[i].loser);
 			std::cout << " | Winner ";
-			printGroup(this->_pairs[i].winner);
+			if (type == VECTOR)
+				this->printGroup(this->_vec_pairs[i].winner);
+			else
+				this->printGroup(this->_deq_pairs[i].winner);
 			std::cout << std::endl;
 		}
 		std::cout << "\nPend groups: ";
-		for (size_t i = 0; i < this->_losers.size(); i++)
+		for (size_t i = 0; i < losers_size; i++)
 		{
-			printGroup(this->_losers[i]);
+			if (type == VECTOR)
+				this->printGroup(this->_vec_losers[i]);
+			else
+				this->printGroup(this->_deq_losers[i]);
 			std::cout << " ";
 		}
 		std::cout << std::endl;
@@ -115,9 +184,12 @@ void PmergeMe::printChains(bool show_pairs) const
 		std::cout << "Main chain before: ";
 	else
 		std::cout << "Main chain after: ";
-	for (size_t i = 0; i < this->_main_chain.size(); i++)
+	for (size_t i = 0; i < main_size; i++)
 	{
-		printGroup(this->_main_chain[i]);
+		if (type == VECTOR)
+			this->printGroup(this->_vec_main_chain[i]);
+		else
+			this->printGroup(this->_deq_main_chain[i]);
 		std::cout << " ";
 	}
 	std::cout << std::endl;
