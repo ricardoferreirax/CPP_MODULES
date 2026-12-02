@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/12 17:53:13 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/02 06:07:34 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 06:20:23 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,92 +93,121 @@ void PmergeMe::printNbrs(ContainerType type) const
 	std::cout << std::endl;
 }
 
-// void PmergeMe::printGroup(const t_vec_group &group) const
-// {
-// 	std::cout << "(" << group.id << ")[";
-// 	for (size_t i = 0; i < group.nbrs.size(); i++)
-// 	{
-// 		if (i > 0)
-// 			std::cout << " ";
-// 		std::cout << group.nbrs[i];
-// 	}
-// 	std::cout << "]";
-// }
 
-// void PmergeMe::printGroup(const t_deq_group &group) const
-// {
-// 	std::cout << "(" << group.id << ")[";
-// 	for (size_t i = 0; i < group.nbrs.size(); i++)
-// 	{
-// 		if (i > 0)
-// 			std::cout << " ";
-// 		std::cout << group.nbrs[i];
-// 	}
-// 	std::cout << "]";
-// }
+void PmergeMe::printGroup(size_t pos, bool is_pending, ContainerType type) const
+{
+	size_t size;
+	size_t id;
+	int nbr;
 
-// void PmergeMe::printChains(bool show_pairs, ContainerType type) const
-// {
-// 	size_t pairs_size;
-// 	size_t losers_size;
-// 	size_t main_size;
-// 	size_t pair_id;
+	if (type == VECTOR)
+	{
+		const t_vec_group &group = is_pending ? this->_vec_losers[pos] : this->_vec_main_chain[pos];
+		size = group.nbrs.size();
+		id = group.id;
+	}
+	else
+	{
+		const t_deq_group &group = is_pending ? this->_deq_losers[pos] : this->_deq_main_chain[pos];
+		size = group.nbrs.size();
+		id = group.id;
+	}
+	std::cout << "(" << id << ")[";
+	for (size_t i = 0; i < size; i++)
+	{
+		if (type == VECTOR)
+		{
+			if (is_pending)
+				nbr = this->_vec_losers[pos].nbrs[i];
+			else
+				nbr = this->_vec_main_chain[pos].nbrs[i];
+		}
+		else
+		{
+			if (is_pending)
+				nbr = this->_deq_losers[pos].nbrs[i];
+			else
+				nbr = this->_deq_main_chain[pos].nbrs[i];
+		}
+		if (i > 0)
+			std::cout << " ";
+		std::cout << nbr;
+	}
+	std::cout << "]";
+}
 
-// 	if (type == VECTOR)
-// 	{
-// 		pairs_size = this->_vec_pairs.size();
-// 		losers_size = this->_vec_losers.size();
-// 		main_size = this->_vec_main_chain.size();
-// 	}
-// 	else
-// 	{
-// 		pairs_size = this->_deq_pairs.size();
-// 		losers_size = this->_deq_losers.size();
-// 		main_size = this->_deq_main_chain.size();
-// 	}
-// 	if (show_pairs)
-// 	{
-// 		for (size_t i = 0; i < pairs_size; i++)
-// 		{
-// 			if (type == VECTOR)
-// 				pair_id = this->_vec_pairs[i].pair_id;
-// 			else
-// 				pair_id = this->_deq_pairs[i].pair_id;
-// 			std::cout << "Pair " << pair_id << ": ";
-// 			std::cout << "Loser ";
-// 			if (type == VECTOR)
-// 				this->printGroup(this->_vec_pairs[i].loser);
-// 			else
-// 				this->printGroup(this->_deq_pairs[i].loser);
-// 			std::cout << " | Winner ";
-// 			if (type == VECTOR)
-// 				this->printGroup(this->_vec_pairs[i].winner);
-// 			else
-// 				this->printGroup(this->_deq_pairs[i].winner);
-// 			std::cout << std::endl;
-// 		}
-// 		std::cout << "\nPend groups: ";
-// 		for (size_t i = 0; i < losers_size; i++)
-// 		{
-// 			if (type == VECTOR)
-// 				this->printGroup(this->_vec_losers[i]);
-// 			else
-// 				this->printGroup(this->_deq_losers[i]);
-// 			std::cout << " ";
-// 		}
-// 		std::cout << std::endl;
-// 	}
-// 	if (show_pairs)
-// 		std::cout << "Main chain before: ";
-// 	else
-// 		std::cout << "Main chain after: ";
-// 	for (size_t i = 0; i < main_size; i++)
-// 	{
-// 		if (type == VECTOR)
-// 			this->printGroup(this->_vec_main_chain[i]);
-// 		else
-// 			this->printGroup(this->_deq_main_chain[i]);
-// 		std::cout << " ";
-// 	}
-// 	std::cout << std::endl;
-// }
+void PmergeMe::printChains(ContainerType type) const
+{
+	size_t losers_size;
+	size_t main_size;
+
+	if (type == VECTOR)
+	{
+		losers_size = this->_vec_losers.size();
+		main_size = this->_vec_main_chain.size();
+	}
+	else
+	{
+		losers_size = this->_deq_losers.size();
+		main_size = this->_deq_main_chain.size();
+	}
+	std::cout << "Pend chain: ";
+	for (size_t i = 0; i < losers_size; i++)
+	{
+		this->printGroup(i, true, type);
+		std::cout << " ";
+	}
+	std::cout << "\nMain chain: ";
+	for (size_t i = 0; i < main_size; i++)
+	{
+		this->printGroup(i, false, type);
+		std::cout << " ";
+	}
+	std::cout << std::endl;
+}
+
+void PmergeMe::printGroups(size_t group_len, ContainerType type) const
+{
+	size_t size;
+	int nbr;
+
+	if (group_len == 0)
+		return ;
+	if (type == VECTOR)
+	{
+		size = this->_vecnbrs.size();
+		std::cout << "Vector:";
+	}
+	else
+	{
+		size = this->_deqnbrs.size();
+		std::cout << "Deque: ";
+	}
+	for (size_t i = 0; i < size; i++)
+	{
+		if (type == VECTOR)
+			nbr = this->_vecnbrs[i];
+		else
+			nbr = this->_deqnbrs[i];
+		if (i % group_len == 0)
+			std::cout << " [";
+		else
+			std::cout << " ";
+		std::cout << std::setw(2) << nbr;
+		if ((i + 1) % group_len == 0 || i == size - 1)
+			std::cout << "]";
+	}
+	std::cout << std::endl;
+	std::cout << "Index: ";
+	for (size_t i = 0; i < size; i++)
+	{
+		if (i % group_len == 0)
+			std::cout << " [";
+		else
+			std::cout << " ";
+		std::cout << std::setw(2) << i;
+		if ((i + 1) % group_len == 0 || i == size - 1)
+			std::cout << "]";
+	}
+	std::cout << std::endl << std::endl;
+}

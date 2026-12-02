@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 04:55:32 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/02 05:55:00 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/02 06:24:11 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -357,9 +357,9 @@ void PmergeMe::insertPendLosersVector()
 void PmergeMe::insertPendLosersDeque()
 {
 	std::deque<size_t> order;
-	size_t	limit;
-	size_t	insert_pos;
-	size_t	loser_idx;
+	size_t			   limit;
+	size_t			   insert_pos;
+	size_t			   loser_idx;
 
 	order = this->jacobsthalOrderDeque();
 	for (size_t i = 0; i < order.size(); i++)
@@ -389,11 +389,11 @@ void PmergeMe::insertPendLosersDeque()
 void PmergeMe::fordJohnsonSortVector(size_t group_len)
 {
 	std::vector<int> sorted;
-	t_vec_pair	pair;
-	t_vec_group	straggler;
-	size_t		pair_len;
-	size_t		pos;
-	size_t		complete_groups;
+	t_vec_pair 		 pair;
+	t_vec_group 	 straggler;
+	size_t 			 pair_len;
+	size_t 			 pos;
+	size_t 			 complete_groups;
 
 	if (group_len == 1)
 		this->_vec_comparisons = 0;
@@ -401,10 +401,11 @@ void PmergeMe::fordJohnsonSortVector(size_t group_len)
 		return ;
 	pair_len = group_len * 2;
 	this->sortPairsVector(group_len);
-	// this->printNbrs(pair_len, VECTOR);
+	std::cout << "Sorted pairs (group " << pair_len << "):" << std::endl;
+	this->printGroups(pair_len, VECTOR);
 	this->fordJohnsonSortVector(pair_len);
-	// std::cout << "Returning recursion (group " << group_len << "):" << std::endl << std::endl;
-	// this->printNbrs(group_len, VECTOR);
+	std::cout << "Returning recursion (group " << group_len << "):" << std::endl;
+	this->printGroups(group_len, VECTOR);
 	complete_groups = this->_vecnbrs.size() / group_len;
 	this->_vec_pairs.clear();
 	this->_vec_main_chain.clear();
@@ -428,9 +429,11 @@ void PmergeMe::fordJohnsonSortVector(size_t group_len)
 		straggler = this->createGroupVector(pos, group_len);
 		this->_vec_losers.push_back(straggler);
 	}
-	// this->printChains(true, VECTOR);
+	std::cout << "Before insertion:" << std::endl;
+	this->printChains(VECTOR);
 	this->insertPendLosersVector();
-	// this->printChains(false, VECTOR);
+	std::cout << "After insertion:" << std::endl;
+	this->printChains(VECTOR);
 	for (size_t i = 0; i < this->_vec_main_chain.size(); i++)
 	{
 		for (size_t j = 0; j < this->_vec_main_chain[i].nbrs.size(); j++)
@@ -439,14 +442,14 @@ void PmergeMe::fordJohnsonSortVector(size_t group_len)
 	for (size_t i = complete_groups * group_len; i < this->_vecnbrs.size(); i++)
 		sorted.push_back(this->_vecnbrs[i]);
 	this->_vecnbrs = sorted;
-	// std::cout << "\nRebuilt vector (group " << group_len << "):" << std::endl;
-	// this->printNbrs(group_len, VECTOR);
+	std::cout << "\nRebuilt vector (group " << group_len << "):" << std::endl;
+	this->printGroups(group_len, VECTOR);
 }
 
 void PmergeMe::fordJohnsonSortDeque(size_t group_len)
 {
 	std::deque<int> sorted;
-	t_deq_pair  	pair;
+	t_deq_pair 		pair;
 	t_deq_group 	straggler;
 	size_t 			pair_len;
 	size_t 			pos;
@@ -458,10 +461,7 @@ void PmergeMe::fordJohnsonSortDeque(size_t group_len)
 		return ;
 	pair_len = group_len * 2;
 	this->sortPairsDeque(group_len);
-	// this->printNbrs(pair_len, DEQUE);
 	this->fordJohnsonSortDeque(pair_len);
-	// std::cout << "Returning recursion (group " << group_len << "):" << std::endl << std::endl;
-	// this->printNbrs(group_len, DEQUE);
 	complete_groups = this->_deqnbrs.size() / group_len;
 	this->_deq_pairs.clear();
 	this->_deq_main_chain.clear();
@@ -485,9 +485,7 @@ void PmergeMe::fordJohnsonSortDeque(size_t group_len)
 		straggler = this->createGroupDeque(pos, group_len);
 		this->_deq_losers.push_back(straggler);
 	}
-	// this->printChains(true, DEQUE);
 	this->insertPendLosersDeque();
-	// this->printChains(false, DEQUE);
 	for (size_t i = 0; i < this->_deq_main_chain.size(); i++)
 	{
 		for (size_t j = 0; j < this->_deq_main_chain[i].nbrs.size(); j++)
@@ -496,6 +494,4 @@ void PmergeMe::fordJohnsonSortDeque(size_t group_len)
 	for (size_t i = complete_groups * group_len; i < this->_deqnbrs.size(); i++)
 		sorted.push_back(this->_deqnbrs[i]);
 	this->_deqnbrs = sorted;
-	// std::cout << "\nRebuilt deque (group " << group_len << "):" << std::endl;
-	// this->printNbrs(group_len, DEQUE);
 }
