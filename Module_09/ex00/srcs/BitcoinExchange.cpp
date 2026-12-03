@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 20:53:19 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/01 19:01:56 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 18:29:14 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -144,16 +144,16 @@ double BitcoinExchange::convertToDouble(const std::string &str)
 		sign = -1;
 	if (str[i] == '-' || str[i] == '+')
 		i++;
-	if (i == str.size() || str.substr(i) == ".")
+	if (i == str.size() || str.substr(i) == ".") // has only sign or only dot
 		throw InvalidValueException();
-	while (i < str.size() && str[i] >= '0' && str[i] <= '9')
+	while (i < str.size() && str[i] >= '0' && str[i] <= '9') // int part
 	{
 		if (res >= std::numeric_limits<double>::max() / 10)
 			throw ValueTooLargeException();
 		res = res * 10 + (str[i] - '0');
 		i++;
 	}
-	if (i < str.size() && str[i] == '.')
+	if (i < str.size() && str[i] == '.') // fract part 
 	{
 		i++;
 		while (i < str.size() && str[i] >= '0' && str[i] <= '9')
@@ -165,16 +165,18 @@ double BitcoinExchange::convertToDouble(const std::string &str)
 	}
 	if (i != str.size())
 		throw InvalidValueException();
+	if (res == 0)
+    	return (0.0);
 	return (res * sign);
 }
 
 bool BitcoinExchange::isLeapYear(int year)
 {
-	if (year % 400 == 0)
+	if (year % 400 == 0) // divisible by 400 are always leap years
 		return (true);
 	if (year % 100 == 0)
 		return (false);
-	if (year % 4 == 0)
+	if (year % 4 == 0) // divisible by 4 are leap years, except divisible by 100
 		return (true);
 	return (false);
 }
@@ -193,7 +195,7 @@ bool BitcoinExchange::checkDate(const std::string &date)
 	int day;
 	int maxDays;
 
-	if (date.size() != 10 || date[4] != '-' || date[7] != '-')
+	if (date.size() != 10 || date[4] != '-' || date[7] != '-') // check format YYYY-MM-DD
 		return (false);
 	for (size_t i = 0; i < date.size(); i++)
 	{
@@ -215,6 +217,7 @@ bool BitcoinExchange::checkDate(const std::string &date)
 	return (true);
 }
 
+// if exact date is not found->returns rate of the closest previous date
 double BitcoinExchange::getExchangeData(const std::string &date)
 {
 	std::map<std::string, double>::iterator it;
@@ -228,6 +231,7 @@ double BitcoinExchange::getExchangeData(const std::string &date)
 	return (it->second);
 }
 
+// loads exchange data from file into map
 void BitcoinExchange::loadExchangeData(const std::string &filename)
 {
 	std::ifstream file;
@@ -243,7 +247,7 @@ void BitcoinExchange::loadExchangeData(const std::string &filename)
 		throw EmptyDbException();
 	if (line != "date,exchange_rate")
 		throw InvalidDbException();
-	this->_db.clear();
+	this->_db.clear(); // clear previous exchange data
 	while (std::getline(file, line))
 	{
 		pos = line.find(',');
@@ -264,6 +268,7 @@ void BitcoinExchange::loadExchangeData(const std::string &filename)
 		throw EmptyDbException();
 }
 
+// processes exchange file line by line
 void BitcoinExchange::processExchangeFile(const std::string &filename)
 {
 	std::ifstream file;
