@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 04:55:32 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/03 16:15:32 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 17:44:14 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,9 +56,9 @@ const char *PmergeMe::OverflowException::what() const throw()
 
 int PmergeMe::convertToInt(const std::string &token)
 {
-	size_t	i;
-	int		nbr;
-	int		digit;
+	size_t i;
+	int    nbr;
+	int    digit;
 
 	if (token.empty())
 		throw EmptyArgumentException();
@@ -74,6 +74,8 @@ int PmergeMe::convertToInt(const std::string &token)
 		nbr = nbr * 10 + digit;
 		i++;
 	}
+	if (nbr == 0)
+		throw InvalidNumberException();
 	return (nbr);
 }
 
@@ -238,16 +240,15 @@ std::deque<size_t> PmergeMe::jacobsthalOrderDeque(size_t len) const
 	return (order);
 }
 
-void PmergeMe::insertPendLosersVector(std::vector<size_t> &chain,
-	const std::vector<size_t> &losers, size_t len)
+void PmergeMe::insertPendLosersVector(std::vector<size_t> &chain, const std::vector<size_t> &losers, size_t len)
 {
 	std::vector<size_t> order;
-	size_t				loser;
-	size_t				winner;
-	size_t				limit;
-	size_t				left;
-	size_t				mid;
-	int					target;
+	size_t 				loser;
+	size_t 				winner;
+	size_t 				limit;
+	size_t 				left;
+	size_t 				mid;
+	int 				target;
 
 	order = this->jacobsthalOrderVector(losers.size());
 	for (size_t i = 0; i < order.size(); i++)
@@ -265,16 +266,36 @@ void PmergeMe::insertPendLosersVector(std::vector<size_t> &chain,
 				break ;
 			}
 		}
+		// std::cout << "\ninserting: " << target << std::endl;
+		// if (limit < chain.size())
+		// 	std::cout << "winner: " << this->_vecnbrs[winner] << std::endl;
+		// else
+		// 	std::cout << "winner: None (straggler)" << std::endl;
+		// std::cout << "search range: [ ";
+		// for (size_t j = 0; j < limit; j++)
+		// 	std::cout << this->_vecnbrs[chain[j]] << " ";
+		// std::cout << "]" << std::endl;
 		while (left < limit)
 		{
 			mid = left + (limit - left) / 2;
 			this->_vec_cmp++;
+			// std::cout << "compare: " << target << " < " << this->_vecnbrs[chain[mid]] << std::endl;
 			if (target < this->_vecnbrs[chain[mid]])
 				limit = mid;
 			else
 				left = mid + 1;
 		}
+		// std::cout << "insert pos: " << left << std::endl;
 		chain.insert(chain.begin() + left, loser);
+		// std::cout << "main chain: ";
+		// for (size_t j = 0; j < chain.size(); j++)
+		// {
+		// 	std::cout << "[ ";
+		// 	for (size_t k = 0; k < len; k++)
+		// 		std::cout << this->_vecnbrs[chain[j] - len + 1 + k] << " ";
+		// 	std::cout << "] ";
+		// }
+		// std::cout << std::endl;
 	}
 }
 
@@ -319,7 +340,7 @@ void PmergeMe::insertPendLosersDeque(std::deque<size_t> &chain, const std::deque
 
 void PmergeMe::fordJohnsonSortVector(size_t len)
 {
-	std::vector<int>    sorted;
+	std::vector<int>    sorted; 
 	std::vector<size_t> chain;
 	std::vector<size_t> losers;
 	size_t				pair_len;
@@ -331,9 +352,15 @@ void PmergeMe::fordJohnsonSortVector(size_t len)
 		this->_vec_cmp = 0;
 	if (len == 0 || len > this->_vecnbrs.size() / 2)
 		return ;
+	// std::cout << "\nrecursion: " << len << std::endl;
+	// printGroups(len);
 	pair_len = len * 2;
 	this->sortPairsVector(len);
+	// std::cout << "\nafter pair sorting: " << std::endl;
+	// printGroups(len, true);
 	this->fordJohnsonSortVector(pair_len);
+	// std::cout << "\nreturn: " << len << std::endl;
+	// printGroups(len, true);
 	groups = this->_vecnbrs.size() / len;
 	for (size_t i = 0; i < groups / 2; i++)
 	{
@@ -349,7 +376,11 @@ void PmergeMe::fordJohnsonSortVector(size_t len)
 		straggler = groups * len - 1;
 		losers.push_back(straggler);
 	}
+	// std::cout << "\nbefore inserting pend losers; " << std::endl;
+	// printGroups(len, false, chain, losers);
 	this->insertPendLosersVector(chain, losers, len);
+	// std::cout << "\nafter inserting pend losers; " << std::endl;
+	// printGroups(len, false, chain);
 	for (size_t i = 0; i < chain.size(); i++)
 	{
 		pos = chain[i] - (len - 1);
@@ -404,3 +435,68 @@ void PmergeMe::fordJohnsonSortDeque(size_t len)
 		sorted.push_back(this->_deqnbrs[i]);
 	this->_deqnbrs = sorted;
 }
+
+// void PmergeMe::printGroups(size_t len, bool show_pairs,
+// 	const std::vector<size_t> &chain, const std::vector<size_t> &losers) const
+// {
+// 	size_t pos;
+// 	size_t pair_len;
+
+// 	if (len == 0)
+// 		return ;
+// 	std::cout << "Vector:     ";
+// 	for (size_t i = 0; i < this->_vecnbrs.size(); i++)
+// 	{
+// 		if (i % len == 0)
+// 			std::cout << "[ ";
+// 		std::cout << this->_vecnbrs[i] << " ";
+// 		if ((i + 1) % len == 0 || i + 1 == this->_vecnbrs.size())
+// 			std::cout << "] ";
+// 	}
+// 	std::cout << std::endl;
+// 	if (show_pairs)
+// 	{
+// 		pair_len = len * 2;
+// 		for (size_t side = 0; side < 2; side++)
+// 		{
+// 			if (side == 0)
+// 				std::cout << "\nLosers:     ";
+// 			else
+// 				std::cout << "Winners:    ";
+
+// 			for (size_t i = 0; i < this->_vecnbrs.size() / pair_len; i++)
+// 			{
+// 				pos = i * pair_len + side * len;
+// 				std::cout << "[ ";
+// 				for (size_t j = 0; j < len; j++)
+// 					std::cout << this->_vecnbrs[pos + j] << " ";
+// 				std::cout << "] ";
+// 			}
+// 			std::cout << std::endl;
+// 		}
+// 	}
+// 	if (chain.empty() && losers.empty())
+// 		return ;
+// 	std::cout << "Main chain: ";
+// 	for (size_t i = 0; i < chain.size(); i++)
+// 	{
+// 		pos = chain[i] - (len - 1);
+// 		std::cout << "[ ";
+// 		for (size_t j = 0; j < len; j++)
+// 			std::cout << this->_vecnbrs[pos + j] << " ";
+// 		std::cout << "] ";
+// 	}
+// 	std::cout << std::endl;
+// 	std::cout << "Pend chain: ";
+// 	for (size_t i = 0; i < losers.size(); i++)
+// 	{
+// 		pos = losers[i] - (len - 1);
+// 		std::cout << "[ ";
+// 		for (size_t j = 0; j < len; j++)
+// 			std::cout << this->_vecnbrs[pos + j] << " ";
+// 		std::cout << "] ";
+// 	}
+// 	if (losers.empty())
+// 		std::cout << "Empty";
+// 	std::cout << std::endl;
+// }

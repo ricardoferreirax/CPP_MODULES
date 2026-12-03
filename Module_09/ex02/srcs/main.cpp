@@ -6,24 +6,23 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/12 17:53:13 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/03 16:08:54 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 17:54:41 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/PmergeMe.hpp"
 #include <ctime>
 
-/* goal is to implement Ford-Johnson algorithm (Merge-Insertion Sort), using two containers: std::vector
-and std::deque->program validates and sorts a sequence of ints in ascending order and measures
+/* goal is implement ford johnson (Merge-Insertion Sort) using two containers
+program validates a ints sequence, sorts them in ascending order and measures 
 execution time of each container.
-Ford-Johnson aims to minimize element comparisons by combining pair comparisons,recursive sorting
-of winners and binary insertion of losers.
-jacobsthal determines efficient insertion order, keeping binary search ranges within
-limits of form 2^k - 1. each paired loser is searched only before its associated winner,
-avoiding unnecessary comparisons.
-vector is faster cause it stores all its elements in a single contiguous block of memory.
-deque stores its elements in multiple separate memory blocks. accessing an element requires
-determining which block contains the element and its position within that block, introducing additional access. */
+ford johnson minimize comparisons nbrs by compare elements in pairs, identify
+winners/losers, recursively sorting winners while preserving losers, build a
+chain with first loser and all sorted winners and a pending chain with remaining 
+losers and straggler to finally insert into chain using binary search and an 
+insertion order based jacobsthal.
+jacobsthal helps keep binary search ranges within worst-case limits of 2^k - 1, 
+minimizing max cmp required for insertion. */
 
 int	main(int ac, char **av)
 {
@@ -61,10 +60,13 @@ int	main(int ac, char **av)
 		std::cout << std::fixed << std::setprecision(5);
 		std::cout << "Time to process a range of " << ac - 1 << " elements with std::vector : " << vec_time << " us" << std::endl;
 		std::cout << "Time to process a range of " << ac - 1 << " elements with std::deque : " << deq_time << " us" << std::endl;
-		if (pmerge.isSorted())
-    		std::cout << "Sorted: YES" << std::endl;
-		else
-    		std::cout << "Sorted: NO" << std::endl;
+		// std::cout << "\nVector comparisons: "  << pmerge.getVectorCmp() << std::endl;
+		// std::cout << "deque comparisons:  "  << pmerge.getDequeCmp() << std::endl;
+		// std::cout << "maximum comparisons: " << pmerge.getMaxComparisons() << std::endl;
+		// if (pmerge.isSorted())
+		//     std::cout << "Sorted: YES" << std::endl;
+		// else
+		//     std::cout << "Sorted: NO" << std::endl;
 	}
 	catch (const std::exception &e)
 	{

@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:38:43 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/03 16:08:03 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 17:55:22 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,6 +40,9 @@ class	PmergeMe
 		void sortPairsDeque(size_t len);
 		std::deque<size_t> jacobsthalOrderDeque(size_t len) const;
 		void insertPendLosersDeque(std::deque<size_t> &chain, const std::deque<size_t> &losers, size_t len);
+		
+		// void printGroups(size_t len, bool show_pairs = false, const std::vector<size_t> &chain = std::vector<size_t>(), 
+		// const std::vector<size_t> &losers = std::vector<size_t>()) const;
 
 	public:
 		PmergeMe();
