@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:07:11 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/02 00:15:10 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 18:42:42 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,3 +34,4 @@ int	main(int ac, char **av)
 	}
 	return (0);
 }
+
