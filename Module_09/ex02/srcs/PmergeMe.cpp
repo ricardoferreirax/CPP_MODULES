@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 04:55:32 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/03 11:29:16 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:46:11 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -308,13 +308,13 @@ std::vector<size_t> PmergeMe::jacobsthalOrderVector() const
 	std::vector<size_t> order;
 	size_t 				prev; // J(n-2)
 	size_t 				curr; // J(n-1)
-	size_t 				next;  // J(n)
+	size_t 				next; // J(n)
 	size_t 				end;
 	size_t 				nbr_losers;
 
 	nbr_losers = this->_vec_losers.size();
-	prev = 1;  // J(2)
-	curr = 3; // J(3)
+	prev = 1;
+	curr = 3;
 	if (nbr_losers == 0)
 		return (order);
 	// if (this->_debug)
@@ -327,10 +327,10 @@ std::vector<size_t> PmergeMe::jacobsthalOrderVector() const
 		if (end > nbr_losers + 1)
 			end = nbr_losers + 1;
 		for (size_t i = end; i > prev; i--)
-			order.push_back(i - 2); // insert losers in reverse order
+			order.push_back(i - 2);
 		if (curr >= nbr_losers + 1)
-			break ; // we have processed all pend losers
-		next = curr + 2 * prev; // J(n) = J(n-1) + 2*J(n-2)
+			break ;
+		next = curr + 2 * prev;
 		prev = curr;
 		curr = next;
 	}

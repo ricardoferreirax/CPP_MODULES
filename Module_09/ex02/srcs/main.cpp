@@ -6,24 +6,44 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/12 17:53:13 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/03 11:25:00 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 11:46:43 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/PmergeMe.hpp"
 #include <ctime>
 
-// goal is to implement Ford-Johnson algorithm (Merge-Insertion Sort), using two containers: std::vector 
-// and std::deque ->program validates and sorts a sequence of ints in ascending order and measures 
-// execution time of each container.
-// Ford-Johnson aims to minimize element comparisons by combining pair comparisons, recursive sorting 
-// of winners and binary insertion of losers.
-// jacobsthal determines efficient insertion order, keeping binary search ranges within 
-// limits of form 2^k - 1. each paired loser is searched only before its associated winner, 
-// avoiding unnecessary comparisons.
-// vector is faster cause it stores all its elements in a single contiguous block of memory. 
-// deque stores its elements in multiple separate memory blocks. accessing an element requires 
-// determining which block contains the element and its position within that block, introducing additional access.
+/* goal is to implement Ford-Johnson algorithm (Merge-Insertion Sort), using two containers: std::vector 
+and std::deque ->program validates and sorts a sequence of ints in ascending order and measures 
+execution time of each container.
+Ford-Johnson aims to minimize element comparisons by combining pair comparisons, recursive sorting 
+of winners and binary insertion of losers.
+jacobsthal determines efficient insertion order, keeping binary search ranges within 
+limits of form 2^k - 1. each paired loser is searched only before its associated winner, 
+avoiding unnecessary comparisons.
+vector is faster cause it stores all its elements in a single contiguous block of memory. 
+deque stores its elements in multiple separate memory blocks. accessing an element requires 
+determining which block contains the element and its position within that block, introducing additional access. */
+
+
+// void	compareJacobsthal(const PmergeMe &pmerge, int ac, char **av)
+// {
+// 	PmergeMe sequential;
+
+// 	sequential.setDebug(true);
+// 	sequential.setJacobsthal(false);
+// 	for (int i = 1; i < ac; i++)
+// 		sequential.addNumber(av[i], VECTOR);
+// 	sequential.fordJohnsonSortVector(1);
+// 	std::cout << "\nWith Jacobsthal   :";
+// 	pmerge.printNbrs(VECTOR);
+// 	std::cout << "Without Jacobsthal:";
+// 	sequential.printNbrs(VECTOR);
+// 	std::cout << "\nWith Jacobsthal comparisons   : " << pmerge.getComparisons(VECTOR) << std::endl;
+// 	std::cout << "Without Jacobsthal comparisons: " << sequential.getComparisons(VECTOR) << std::endl;
+// 	std::cout << "Ford-Johnson max comparisons  : " << pmerge.getMaxComparisons() << std::endl;
+// 	std::cout << "Comparisons saved             : " << static_cast<long>(sequential.getComparisons(VECTOR)) - static_cast<long>(pmerge.getComparisons(VECTOR)) << std::endl;
+// }
 
 int	main(int ac, char **av)
 {
@@ -63,6 +83,7 @@ int	main(int ac, char **av)
 		std::cout << std::fixed << std::setprecision(5);
 		std::cout << "Time to process a range of " << ac - 1 << " elements with std::vector : " << vec_time << " us" << std::endl;
 		std::cout << "Time to process a range of " << ac - 1 << " elements with std::deque : " << deq_time << " us" << std::endl;
+		//compareJacobsthal(pmerge, ac, av);
 	}
 	catch (const std::exception &e)
 	{
@@ -76,17 +97,34 @@ int	main(int ac, char **av)
 // {
 // 	if (type == VECTOR)
 // 	{
-// 		const t_vec_group &group = is_pending ? this->_vec_losers[pos] : this->_vec_main_chain[pos];
-// 		std::cout << "(" << group.id << ")[";
-// 		for (size_t i = 0; i < group.nbrs.size(); i++)
-// 			std::cout << (i > 0 ? " " : "") << group.nbrs[i];
+// 		const t_vec_group *group;
+
+// 		if (is_pending)
+// 			group = &this->_vec_losers[pos];
+// 		else
+// 			group = &this->_vec_main_chain[pos];
+// 		std::cout << "(" << group->id << ")[";
+// 		for (size_t i = 0; i < group->nbrs.size(); i++)
+// 		{
+// 			if (i > 0)
+// 				std::cout << " ";
+// 			std::cout << group->nbrs[i];
+// 		}
 // 	}
 // 	else
 // 	{
-// 		const t_deq_group &group = is_pending ? this->_deq_losers[pos] : this->_deq_main_chain[pos];
-// 		std::cout << "(" << group.id << ")[";
-// 		for (size_t i = 0; i < group.nbrs.size(); i++)
-// 			std::cout << (i > 0 ? " " : "") << group.nbrs[i];
+// 		const t_deq_group *group;
+// 		if (is_pending)
+// 			group = &this->_deq_losers[pos];
+// 		else
+// 			group = &this->_deq_main_chain[pos];
+// 		std::cout << "(" << group->id << ")[";
+// 		for (size_t i = 0; i < group->nbrs.size(); i++)
+// 		{
+// 			if (i > 0)
+// 				std::cout << " ";
+// 			std::cout << group->nbrs[i];
+// 		}
 // 	}
 // 	std::cout << "]";
 // }
@@ -96,8 +134,16 @@ int	main(int ac, char **av)
 // 	size_t losers_size;
 // 	size_t main_size;
 
-// 	losers_size = (type == VECTOR) ? this->_vec_losers.size() : this->_deq_losers.size();
-// 	main_size = (type == VECTOR) ? this->_vec_main_chain.size() : this->_deq_main_chain.size();
+// 	if (type == VECTOR)
+// 	{
+// 		losers_size = this->_vec_losers.size();
+// 		main_size = this->_vec_main_chain.size();
+// 	}
+// 	else
+// 	{
+// 		losers_size = this->_deq_losers.size();
+// 		main_size = this->_deq_main_chain.size();
+// 	}
 // 	std::cout << "Pend chain: ";
 // 	if (after_insertion || losers_size == 0)
 // 		std::cout << "Empty";
@@ -122,22 +168,38 @@ int	main(int ac, char **av)
 // {
 // 	size_t size;
 // 	size_t half;
+// 	size_t complete_size;
+// 	int nbr;
 
 // 	if (group_len == 0)
 // 		return ;
-// 	size = (type == VECTOR) ? this->_vecnbrs.size() : this->_deqnbrs.size();
+// 	if (type == VECTOR)
+// 		size = this->_vecnbrs.size();
+// 	else
+// 		size = this->_deqnbrs.size();
 // 	half = group_len / 2;
+// 	complete_size = (size / group_len) * group_len;
 // 	if (show_pairs && half > 0)
 // 	{
 // 		for (size_t side = 0; side < 2; side++)
 // 		{
-// 			std::cout << (side == 0 ? "Losers : " : "Winners: ");
-// 			for (size_t i = side * half; i < (size / group_len) * group_len; 
-// 				i += group_len)
+// 			if (side == 0)
+// 				std::cout << "Losers : ";
+// 			else
+// 				std::cout << "Winners: ";
+// 			for (size_t i = side * half; i < complete_size; i += group_len)
 // 			{
 // 				std::cout << "[";
 // 				for (size_t j = i; j < i + half; j++)
-// 					std::cout << (j > i ? " " : "") << (type == VECTOR ? this->_vecnbrs[j] : this->_deqnbrs[j]);
+// 				{
+// 					if (type == VECTOR)
+// 						nbr = this->_vecnbrs[j];
+// 					else
+// 						nbr = this->_deqnbrs[j];
+// 					if (j > i)
+// 						std::cout << " ";
+// 					std::cout << nbr;
+// 				}
 // 				std::cout << "] ";
 // 			}
 // 			std::cout << std::endl;
@@ -145,10 +207,21 @@ int	main(int ac, char **av)
 // 	}
 // 	if (!show_vector)
 // 		return ;
-// 	std::cout << (type == VECTOR ? "Vector : " : "Deque  : ");
+// 	if (type == VECTOR)
+// 		std::cout << "Vector : ";
+// 	else
+// 		std::cout << "Deque  : ";
 // 	for (size_t i = 0; i < size; i++)
 // 	{
-// 		std::cout << (i % group_len == 0 ? "[" : " ") << (type == VECTOR ? this->_vecnbrs[i] : this->_deqnbrs[i]);
+// 		if (type == VECTOR)
+// 			nbr = this->_vecnbrs[i];
+// 		else
+// 			nbr = this->_deqnbrs[i];
+// 		if (i % group_len == 0)
+// 			std::cout << "[";
+// 		else
+// 			std::cout << " ";
+// 		std::cout << nbr;
 // 		if ((i + 1) % group_len == 0 || i == size - 1)
 // 			std::cout << "] ";
 // 	}
