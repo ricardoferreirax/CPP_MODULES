@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 15:38:43 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/03 15:40:30 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 16:08:03 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,13 +23,13 @@
 #include <string>
 #include <vector>
 
-class PmergeMe
+class	PmergeMe
 {
 	private:
 		std::vector<int> _vecnbrs;
-		std::deque<int> _deqnbrs;
-		size_t _vec_cmp;
-		size_t _deq_cmp;
+		std::deque<int>  _deqnbrs;
+		size_t 			 _vec_cmp;
+		size_t 			 _deq_cmp;
 
 		int convertToInt(const std::string &token);
 	
@@ -64,14 +64,16 @@ class PmergeMe
 				const char *what() const throw();
 		};
 		
-		void printNbrs() const;
+		size_t	getVectorCmp() const;
+		size_t	getDequeCmp() const;
+		size_t	getMaxComparisons() const;
+		bool 	isSorted() const;
+		void 	fillVector(int ac, char **av);
+		void 	fillDeque(int ac, char **av);
+		void 	printNbrs() const;
+		void 	fordJohnsonSortVector(size_t len);
+		void 	fordJohnsonSortDeque(size_t len);
 	
-		void fordJohnsonSortVector(size_t len);
-		void fordJohnsonSortDeque(size_t len);
-	
-		size_t getVectorCmp() const;
-		size_t getDequeCmp() const;
-		size_t getMaxComparisons() const;
 };
 
 #endif

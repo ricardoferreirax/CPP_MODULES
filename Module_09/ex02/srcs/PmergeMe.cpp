@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 04:55:32 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/03 15:37:57 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 16:15:32 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,16 +16,6 @@ PmergeMe::PmergeMe()
 {
 	this->_vec_cmp = 0;
 	this->_deq_cmp = 0;
-}
-
-PmergeMe::PmergeMe(int ac, char **av)
-{
-	this->_vec_cmp = 0;
-	this->_deq_cmp = 0;
-	for (int i = 1; i < ac; i++)
-		this->_vecnbrs.push_back(this->convertToInt(av[i]));
-	for (int i = 1; i < ac; i++)
-		this->_deqnbrs.push_back(this->convertToInt(av[i]));
 }
 
 PmergeMe::PmergeMe(const PmergeMe &other)
@@ -85,6 +75,34 @@ int PmergeMe::convertToInt(const std::string &token)
 		i++;
 	}
 	return (nbr);
+}
+
+bool PmergeMe::isSorted() const
+{
+	if (this->_vecnbrs.size() != this->_deqnbrs.size())
+		return (false);
+	for (size_t i = 0; i < this->_vecnbrs.size(); i++)
+	{
+		if (this->_vecnbrs[i] != this->_deqnbrs[i])
+			return (false);
+		if (i > 0 && this->_vecnbrs[i - 1] > this->_vecnbrs[i])
+			return (false);
+	}
+	return (true);
+}
+
+void PmergeMe::fillVector(int ac, char **av)
+{
+	this->_vecnbrs.clear();
+	for (int i = 1; i < ac; i++)
+		this->_vecnbrs.push_back(this->convertToInt(av[i]));
+}
+
+void PmergeMe::fillDeque(int ac, char **av)
+{
+	this->_deqnbrs.clear();
+	for (int i = 1; i < ac; i++)
+		this->_deqnbrs.push_back(this->convertToInt(av[i]));
 }
 
 void PmergeMe::printNbrs() const
@@ -171,10 +189,10 @@ void PmergeMe::sortPairsDeque(size_t len)
 std::vector<size_t> PmergeMe::jacobsthalOrderVector(size_t len) const
 {
 	std::vector<size_t> order;
-	size_t prev;
-	size_t curr;
-	size_t next;
-	size_t end;
+	size_t 				prev;
+	size_t 				curr;
+	size_t 				next;
+	size_t 				end;
 
 	prev = 1;
 	curr = 3;
@@ -197,10 +215,10 @@ std::vector<size_t> PmergeMe::jacobsthalOrderVector(size_t len) const
 std::deque<size_t> PmergeMe::jacobsthalOrderDeque(size_t len) const
 {
 	std::deque<size_t> order;
-	size_t prev;
-	size_t curr;
-	size_t next;
-	size_t end;
+	size_t 			   prev;
+	size_t 			   curr;
+	size_t 			   next;
+	size_t 			   end;
 
 	prev = 1;
 	curr = 3;
@@ -223,14 +241,14 @@ std::deque<size_t> PmergeMe::jacobsthalOrderDeque(size_t len) const
 void PmergeMe::insertPendLosersVector(std::vector<size_t> &chain,
 	const std::vector<size_t> &losers, size_t len)
 {
-	size_t	loser;
-	size_t	winner;
-	size_t	limit;
-	size_t	left;
-	size_t	mid;
-	int		target;
-
 	std::vector<size_t> order;
+	size_t				loser;
+	size_t				winner;
+	size_t				limit;
+	size_t				left;
+	size_t				mid;
+	int					target;
+
 	order = this->jacobsthalOrderVector(losers.size());
 	for (size_t i = 0; i < order.size(); i++)
 	{
@@ -260,17 +278,16 @@ void PmergeMe::insertPendLosersVector(std::vector<size_t> &chain,
 	}
 }
 
-void PmergeMe::insertPendLosersDeque(std::deque<size_t> &chain,
-	const std::deque<size_t> &losers, size_t len)
+void PmergeMe::insertPendLosersDeque(std::deque<size_t> &chain, const std::deque<size_t> &losers, size_t len)
 {
-	size_t	loser;
-	size_t	winner;
-	size_t	limit;
-	size_t	left;
-	size_t	mid;
-	int		target;
-
 	std::deque<size_t> order;
+	size_t			   loser;
+	size_t			   winner;
+	size_t			   limit;
+	size_t			   left;
+	size_t			   mid;
+	int				   target;
+
 	order = this->jacobsthalOrderDeque(losers.size());
 	for (size_t i = 0; i < order.size(); i++)
 	{
@@ -349,10 +366,10 @@ void PmergeMe::fordJohnsonSortDeque(size_t len)
 	std::deque<int>    sorted;
 	std::deque<size_t> chain;
 	std::deque<size_t> losers;
-	size_t 			   pair_len;
-	size_t 			   groups;
-	size_t 			   pos;
-	size_t 			   straggler;
+	size_t			   pair_len;
+	size_t			   groups;
+	size_t			   pos;
+	size_t			   straggler;
 
 	if (len == 1)
 		this->_deq_cmp = 0;
