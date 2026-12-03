@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/12 17:53:13 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/02 22:15:55 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 10:25:12 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,25 @@
 // winner, taking advantage of information obtained from previous comparisons.
 // main objective is to understand how to reduce unnecessary comparisons and how different container 
 // structures affect the performance of the same sorting algorithm.
+
+void	compareJacobsthal(const PmergeMe &pmerge, int ac, char **av)
+{
+	PmergeMe sequential;
+
+	sequential.setDebug(true);
+	sequential.setJacobsthal(false);
+	for (int i = 1; i < ac; i++)
+		sequential.addNumber(av[i], VECTOR);
+	sequential.fordJohnsonSortVector(1);
+	std::cout << "\nWith Jacobsthal   :";
+	pmerge.printNbrs(VECTOR);
+	std::cout << "Without Jacobsthal:";
+	sequential.printNbrs(VECTOR);
+	std::cout << "\nWith Jacobsthal comparisons   : " << pmerge.getComparisons(VECTOR) << std::endl;
+	std::cout << "Without Jacobsthal comparisons: " << sequential.getComparisons(VECTOR) << std::endl;
+	std::cout << "Ford-Johnson max comparisons  : " << pmerge.getMaxComparisons() << std::endl;
+	std::cout << "Comparisons saved             : " << static_cast<long>(sequential.getComparisons(VECTOR)) - static_cast<long>(pmerge.getComparisons(VECTOR)) << std::endl;
+}
 
 int	main(int ac, char **av)
 {
@@ -64,9 +83,7 @@ int	main(int ac, char **av)
 		std::cout << std::fixed << std::setprecision(5);
 		std::cout << "Time to process a range of " << ac - 1 << " elements with std::vector : " << vec_time << " us" << std::endl;
 		std::cout << "Time to process a range of " << ac - 1 << " elements with std::deque  : " << deq_time << " us" << std::endl;
-		std::cout << "\nvector comparisons: " << pmerge.getComparisons(VECTOR) << std::endl;
-        std::cout << "deque  comparisons: " << pmerge.getComparisons(DEQUE) << std::endl;
-        std::cout << "max comparisons   : " << pmerge.getMaxComparisons() << std::endl;
+		compareJacobsthal(pmerge, ac, av);
 	}
 	catch (const std::exception &e)
 	{

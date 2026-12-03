@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 04:54:54 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/02 21:43:51 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 10:13:05 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,6 +70,9 @@ class	PmergeMe
 		std::deque<t_deq_group>  _deq_losers;
 		size_t                   _deq_comparisons;
 
+		bool _debug;
+		bool _use_jacobsthal;
+
 		t_vec_group createGroupVector(size_t pos, size_t group_len) const;
 		int 		convertToInt(const std::string &token);
 		void 		sortPairsVector(size_t group_len);
@@ -120,6 +123,9 @@ class	PmergeMe
 		size_t 		getMaxComparisons() const;
 		void 		fordJohnsonSortVector(size_t group_len);
 		void 		fordJohnsonSortDeque(size_t group_len);
+
+		void setDebug(bool debug);
+		void setJacobsthal(bool use_jacobsthal);
 };
 
 #endif

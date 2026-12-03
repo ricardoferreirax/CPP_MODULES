@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 04:55:32 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/02 22:05:55 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 10:22:32 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,8 @@ PmergeMe::PmergeMe()
 {
 	this->_vec_comparisons = 0;
 	this->_deq_comparisons = 0;
+	this->_debug = false;
+	this->_use_jacobsthal = true;
 }
 
 PmergeMe::PmergeMe(const PmergeMe &other)
@@ -30,6 +32,8 @@ PmergeMe::PmergeMe(const PmergeMe &other)
 	this->_deq_main_chain = other._deq_main_chain;
 	this->_deq_losers = other._deq_losers;
 	this->_deq_comparisons = other._deq_comparisons;
+	this->_debug = other._debug;
+	this->_use_jacobsthal = other._use_jacobsthal;
 }
 
 PmergeMe &PmergeMe::operator=(const PmergeMe &other)
@@ -53,6 +57,16 @@ PmergeMe &PmergeMe::operator=(const PmergeMe &other)
 PmergeMe::~PmergeMe()
 {
 
+}
+
+void PmergeMe::setDebug(bool debug)
+{
+	this->_debug = debug;
+}
+
+void PmergeMe::setJacobsthal(bool use_jacobsthal)
+{
+	this->_use_jacobsthal = use_jacobsthal;
 }
 
 const char *PmergeMe::EmptyArgumentException::what() const throw()
@@ -234,36 +248,43 @@ t_deq_group PmergeMe::createGroupDeque(size_t pos, size_t group_len) const
 // The function returns pos where loser should be inserted to keep main chain ordered.
 size_t PmergeMe::findInsertPos(const t_vec_group &loser, size_t limit)
 {
-	size_t	left;
-	size_t	right;
-	size_t	mid;
-	int		mid_max;
-	int		loser_max;
+	size_t left;
+	size_t right;
+	size_t mid;
+	int    mid_max;
+	int    loser_max;
 
 	left = 0;
 	right = limit;
 	loser_max = loser.nbrs.back(); // get max nbr of loser group
-	std::cout << "Search range: [0, " << limit << "[" << std::endl;
-	std::cout << "Binary search:" << std::endl;
-	while (left < right) // continue till we find pos to insert loser group
+	if (this->_debug)
+	{
+		std::cout << "Search range: [0, " << limit << "[" << std::endl;
+		std::cout << "Binary search:" << std::endl;
+	}
+	while (left < right)
 	{
 		mid = left + (right - left) / 2; // get mid idx of main chain
 		mid_max = this->_vec_main_chain[mid].nbrs.back(); // get max nbr of mid group
 		this->_vec_comparisons++;
-		std::cout << "  left: " << left << " | right: " << right << " | mid: " << mid << " | compare: " << loser_max << " < " << mid_max;
+		if (this->_debug)
+			std::cout << "  left: " << left << " | right: " << right << " | mid: " << mid << " | compare: " << loser_max << " < " << mid_max;
 		if (loser_max < mid_max)
 		{
-			std::cout << " -> true" << std::endl;
+			if (this->_debug)
+				std::cout << " -> true" << std::endl;
 			right = mid; // belongs before mid -> continue search in left half
 		}
 		else
 		{
-			std::cout << " -> false" << std::endl;
+			if (this->_debug)
+				std::cout << " -> false" << std::endl;
 			left = mid + 1; // belongs after mid -> continue search in right half
 		}
 	}
-	std::cout << "insertion position: " << left << std::endl;
-	return (left); // left is pos where loser should be inserted to keep main chain ordered
+	if (this->_debug)
+		std::cout << "Insertion position: " << left << std::endl;
+	return (left);
 }
 
 size_t PmergeMe::findInsertPos(const t_deq_group &loser, size_t limit)
@@ -294,12 +315,6 @@ size_t PmergeMe::findInsertPos(const t_deq_group &loser, size_t limit)
 // jacobsthal determines limits of blocks of losers that we need to insert into main chain. 
 // We insert each block backwards to reduce nbr of comparisons.
 // we order winners: a1 < a2 < a3 and each loser is less than its associated winner: b1 < a1, b2 < a2, b3 < a3. 
-// We have to insert b2 and b3. We have two options:
-// 1) insert b2 first, we need to find before a2: b1 a1 | a2 a3 (in worst case we have 2 comparisons).
-//    After inserting b2, we have to insert b3: b1 a1 b2 a2 | a3 (in worst case we have 3 comparisons).
-// 2) insert b3 first, we need to find before a3: b1 a1 a2 | a3 (in worst case we have 2 comparisons).
-//    After inserting b3, we have to insert b2: b1 a1 | a2 b3 a3 (in worst case we have 2 comparisons).
-// For this, ford johnson uses b3 -> b2 insertion order.
 std::vector<size_t> PmergeMe::jacobsthalOrderVector() const
 {
 	std::vector<size_t> order; // losers idxs in jacobsthal order
@@ -312,24 +327,27 @@ std::vector<size_t> PmergeMe::jacobsthalOrderVector() const
 	nbr_losers = this->_vec_losers.size();
 	prev = 1; // J(2)
 	curr = 3; // J(3)
-	if (nbr_losers == 0) // if no pend losers, return empty order
+	if (nbr_losers == 0)
 		return (order);
-	std::cout << "\njacobsthal sequence: " << prev << " ";
-	while (prev <= nbr_losers) // while there are pend losers
+	if (this->_debug)
+		std::cout << "\nJacobsthal sequence: " << prev << " ";
+	while (prev <= nbr_losers)
 	{
-		std::cout << curr << " ";
-		end = curr; // set end of curr block
-		if (end > nbr_losers + 1) // last block may has more losers than we have
-			end = nbr_losers + 1; // we limit it to last loser
+		if (this->_debug)
+			std::cout << curr << " ";
+		end = curr;
+		if (end > nbr_losers + 1)
+			end = nbr_losers + 1;
 		for (size_t i = end; i > prev; i--)
-			order.push_back(i - 2); // insert losers in reverse order to reduce comparisons
+			order.push_back(i - 2); // insert losers in reverse order
 		if (curr >= nbr_losers + 1)
 			break ; // we have processed all pend losers
 		next = curr + 2 * prev; // J(n) = J(n-1) + 2*J(n-2)
 		prev = curr; // update to J(n-1)
 		curr = next; // update to J(n)
 	}
-	std::cout << std::endl;
+	if (this->_debug)
+		std::cout << std::endl;
 	return (order);
 }
 
@@ -368,13 +386,22 @@ void PmergeMe::insertPendLosersVector()
 	size_t 				insert_pos;
 	size_t 				loser_idx;
 
-	order = this->jacobsthalOrderVector();
+	if (this->_use_jacobsthal)
+		order = this->jacobsthalOrderVector();
+	else
+	{
+		for (size_t i = 0; i < this->_vec_losers.size(); i++)
+			order.push_back(i);
+	}
 	if (order.empty())
 		return ;
-	std::cout << "Insertion order: ";
-	for (size_t i = 0; i < order.size(); i++)
-		std::cout << "b" << order[i] + 2 << " ";
-	std::cout << std::endl;
+	if (this->_debug)
+	{
+		std::cout << "Insertion order: ";
+		for (size_t i = 0; i < order.size(); i++)
+			std::cout << "b" << order[i] + 2 << " ";
+		std::cout << std::endl;
+	}
 	for (size_t i = 0; i < order.size(); i++)
 	{
 		loser_idx = order[i];
@@ -394,15 +421,24 @@ void PmergeMe::insertPendLosersVector()
 			}
 			break ;
 		}
-		std::cout << "\nInserting b" << loser_idx + 2 << ": ";
-		this->printGroup(loser_idx, true, VECTOR);
-		std::cout << std::endl;
+		if (this->_debug)
+		{
+			std::cout << "\nInserting b" << loser_idx + 2 << ": ";
+			this->printGroup(loser_idx, true, VECTOR);
+			std::cout << std::endl;
+		}
 		insert_pos = this->findInsertPos(loser, limit);
 		this->_vec_main_chain.insert(this->_vec_main_chain.begin() + insert_pos, loser);
-		std::cout << "\nMain chain: ";
-		for (size_t j = 0; j < this->_vec_main_chain.size(); j++)
-			this->printGroup(j, false, VECTOR), std::cout << " ";
-		std::cout << std::endl;
+		if (this->_debug)
+		{
+			std::cout << "\nMain chain: ";
+			for (size_t j = 0; j < this->_vec_main_chain.size(); j++)
+			{
+				this->printGroup(j, false, VECTOR);
+				std::cout << " ";
+			}
+			std::cout << std::endl;
+		}
 	}
 }
 
@@ -452,18 +488,27 @@ void PmergeMe::fordJohnsonSortVector(size_t group_len)
 	if (group_len == 0 || group_len > this->_vecnbrs.size() / 2)
 		return ;
 	pair_len = group_len * 2;
-	std::cout << "\n========== RECURSION (group " << group_len << ") ==========\n\n";
-	this->printGroups(group_len, VECTOR, false, true);
+	if (this->_debug)
+	{
+		std::cout << "\n========== RECURSION (group " << group_len << ") ==========\n\n";
+		this->printGroups(group_len, VECTOR, false, true);
+	}
 	this->sortPairsVector(group_len);
-	std::cout << std::endl;
-	this->printGroups(pair_len, VECTOR, true, false);
-	std::cout << std::endl;
-	this->printGroups(pair_len, VECTOR, false, true);
+	if (this->_debug)
+	{
+		std::cout << std::endl;
+		this->printGroups(pair_len, VECTOR, true, false);
+		std::cout << std::endl;
+		this->printGroups(pair_len, VECTOR, false, true);
+	}
 	this->fordJohnsonSortVector(pair_len);
-	std::cout << "\n========== RETURNING RECURSION (group " << group_len << ") ==========\n\n";
-	this->printGroups(group_len, VECTOR, false, true);
-	std::cout << std::endl;
-	this->printGroups(pair_len, VECTOR, true, false);
+	if (this->_debug)
+	{
+		std::cout << "\n========== RETURNING RECURSION (group " << group_len << ") ==========\n\n";
+		this->printGroups(group_len, VECTOR, false, true);
+		std::cout << std::endl;
+		this->printGroups(pair_len, VECTOR, true, false);
+	}
 	complete_groups = this->_vecnbrs.size() / group_len;
 	this->_vec_pairs.clear();
 	this->_vec_main_chain.clear();
@@ -487,11 +532,17 @@ void PmergeMe::fordJohnsonSortVector(size_t group_len)
 		straggler = this->createGroupVector(pos, group_len);
 		this->_vec_losers.push_back(straggler);
 	}
-	std::cout << "\nBefore insertion:" << std::endl;
-	this->printChains(VECTOR, false);
+	if (this->_debug)
+	{
+		std::cout << "\nBefore insertion:" << std::endl;
+		this->printChains(VECTOR, false);
+	}
 	this->insertPendLosersVector();
-	std::cout << "\nAfter insertion:" << std::endl;
-	this->printChains(VECTOR, true);
+	if (this->_debug)
+	{
+		std::cout << "\nAfter insertion:" << std::endl;
+		this->printChains(VECTOR, true);
+	}
 	for (size_t i = 0; i < this->_vec_main_chain.size(); i++)
 	{
 		for (size_t j = 0; j < this->_vec_main_chain[i].nbrs.size(); j++)
@@ -500,8 +551,11 @@ void PmergeMe::fordJohnsonSortVector(size_t group_len)
 	for (size_t i = complete_groups * group_len; i < this->_vecnbrs.size(); i++)
 		sorted.push_back(this->_vecnbrs[i]);
 	this->_vecnbrs = sorted;
-	std::cout << "\nRebuilt vector:" << std::endl;
-	this->printGroups(group_len, VECTOR, false, true);
+	if (this->_debug)
+	{
+		std::cout << "\nRebuilt vector:" << std::endl;
+		this->printGroups(group_len, VECTOR, false, true);
+	}
 }
 
 void PmergeMe::fordJohnsonSortDeque(size_t group_len)
