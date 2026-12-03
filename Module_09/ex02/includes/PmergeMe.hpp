@@ -6,7 +6,7 @@
 /*   By: rmedeiro <rmedeiro@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 04:54:54 by rmedeiro          #+#    #+#             */
-/*   Updated: 2026/12/03 10:13:05 by rmedeiro         ###   ########.fr       */
+/*   Updated: 2026/12/03 10:49:50 by rmedeiro         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,7 +70,7 @@ class	PmergeMe
 		std::deque<t_deq_group>  _deq_losers;
 		size_t                   _deq_comparisons;
 
-		bool _debug;
+		// bool _debug;
 		bool _use_jacobsthal;
 
 		t_vec_group createGroupVector(size_t pos, size_t group_len) const;
@@ -86,9 +86,9 @@ class	PmergeMe
 		void 		insertPendLosersDeque();
 		std::deque<size_t> jacobsthalOrderDeque() const;
 
-		void 		printGroups(size_t group_len, ContainerType type, bool show_pairs, bool show_vector) const;
-		void 		printGroup(size_t pos, bool is_pending, ContainerType type) const;
-		void 		printChains(ContainerType type, bool after_insertion) const;
+		// void 		printGroups(size_t group_len, ContainerType type, bool show_pairs, bool show_vector) const;
+		// void 		printGroup(size_t pos, bool is_pending, ContainerType type) const;
+		// void 		printChains(ContainerType type, bool after_insertion) const;
 
 	public:
 		PmergeMe();
@@ -124,8 +124,8 @@ class	PmergeMe
 		void 		fordJohnsonSortVector(size_t group_len);
 		void 		fordJohnsonSortDeque(size_t group_len);
 
-		void setDebug(bool debug);
-		void setJacobsthal(bool use_jacobsthal);
+		//void 		setDebug(bool debug);
+		//void 		setJacobsthal(bool use_jacobsthal);
 };
 
 #endif
